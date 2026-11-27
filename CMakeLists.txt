@@ -21,10 +21,47 @@ FetchContent_Declare(
 
 FetchContent_MakeAvailable(raylib)
 
+# Dear ImGui
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.92.7
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(imgui)
+
+# rlImGui
+FetchContent_Declare(
+    rlimgui
+    GIT_REPOSITORY https://github.com/raylib-extras/rlImGui.git
+    GIT_TAG Raylib_5_5
+    GIT_SHALLOW TRUE
+)
+
+FetchContent_MakeAvailable(rlimgui)
+
+# GUI library
+add_library(engine_gui STATIC
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/imgui_demo.cpp
+    ${rlimgui_SOURCE_DIR}/rlImGui.cpp
+)
+
+target_include_directories(engine_gui PUBLIC
+    ${imgui_SOURCE_DIR}
+    ${rlimgui_SOURCE_DIR}
+)
+
+target_link_libraries(engine_gui PUBLIC raylib)
+
 # Engine executable
 add_executable(RealEngine
     src/main.cpp
     src/core/Engine.cpp
 )
 
-target_link_libraries(RealEngine PRIVATE raylib)
+target_link_libraries(RealEngine PRIVATE raylib engine_gui)

@@ -1,5 +1,7 @@
 #include "Engine.h"
 #include "raylib.h"
+#include "imgui.h"
+#include "rlImGui.h"
 
 namespace real
 {
@@ -7,6 +9,8 @@ namespace real
     {
         InitWindow(1280, 720, "Real Engine");
         SetTargetFPS(60);
+
+        rlImGuiSetup(true);
     }
     void Engine::Update(float deltaTime)
     {
@@ -14,6 +18,7 @@ namespace real
     }
     void Engine::Shutdown()
     {
+        rlImGuiShutdown();
         CloseWindow();
     }
 
@@ -23,10 +28,9 @@ namespace real
 
         ClearBackground(Color{25, 28, 36, 255});
 
-        DrawText("Real Engine", 40, 40, 40, RAYWHITE);
-        DrawText("Version 0.1.0", 40, 95, 20, GRAY);
-
-        DrawFPS(40, 140);
+        rlImGuiBegin();
+        ImGui::ShowDemoWindow();
+        rlImGuiEnd();
 
         EndDrawing();
     }
