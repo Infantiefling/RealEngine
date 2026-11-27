@@ -22,6 +22,9 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(raylib)
 
 # Engine executable
-add_executable(RealEngine src/main.cpp)
+add_executable(RealEngine
+    src/main.cpp
+    src/core/Engine.cpp
+)
 
 target_link_libraries(RealEngine PRIVATE raylib)
