@@ -1,0 +1,15 @@
+# Build files
+/build/
+/out/
+
+# IDE files
+/.vs/
+/.vscode/
+
+# Compiled files
+*.exe
+*.obj
+*.pdb
+*.ilk
+*.lib
+*.dll
