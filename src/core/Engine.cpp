@@ -1,16 +1,19 @@
 #include "Engine.h"
 #include "raylib.h"
-#include "imgui.h"
 #include "rlImGui.h"
 
 namespace real
 {
     void Engine::Init()
     {
+        SetConfigFlags(FLAG_WINDOW_RESIZABLE);
         InitWindow(1280, 720, "Real Engine");
+        SetWindowMinSize(640, 400);
+        SetExitKey(KEY_NULL);
         SetTargetFPS(60);
 
         rlImGuiSetup(true);
+        m_Editor.Init();
     }
     void Engine::Update(float deltaTime)
     {
@@ -18,6 +21,7 @@ namespace real
     }
     void Engine::Shutdown()
     {
+        m_Editor.Shutdown();
         rlImGuiShutdown();
         CloseWindow();
     }
@@ -29,7 +33,7 @@ namespace real
         ClearBackground(Color{25, 28, 36, 255});
 
         rlImGuiBegin();
-        ImGui::ShowDemoWindow();
+        m_Editor.Render();
         rlImGuiEnd();
 
         EndDrawing();

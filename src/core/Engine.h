@@ -1,4 +1,7 @@
 #pragma once
+
+#include "../editor/Editor.h"
+
 namespace real
 {
     class Engine
@@ -14,6 +17,8 @@ namespace real
         void Update(float deltaTime);
         void Render();
         void Shutdown();
+
+        Editor m_Editor;
 
     };
 }

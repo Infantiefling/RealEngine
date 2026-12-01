@@ -17,6 +17,7 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/raysan5/raylib.git
     GIT_TAG 5.5
     GIT_SHALLOW TRUE
+    GIT_SUBMODULES ""
 )
 
 FetchContent_MakeAvailable(raylib)
@@ -25,8 +26,9 @@ FetchContent_MakeAvailable(raylib)
 FetchContent_Declare(
     imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
-    GIT_TAG v1.92.7
+    GIT_TAG v1.92.7-docking
     GIT_SHALLOW TRUE
+    GIT_SUBMODULES ""
 )
 
 FetchContent_MakeAvailable(imgui)
@@ -37,6 +39,7 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/raylib-extras/rlImGui.git
     GIT_TAG Raylib_5_5
     GIT_SHALLOW TRUE
+    GIT_SUBMODULES ""
 )
 
 FetchContent_MakeAvailable(rlimgui)
@@ -47,7 +50,6 @@ add_library(engine_gui STATIC
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
     ${imgui_SOURCE_DIR}/imgui_tables.cpp
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
-    ${imgui_SOURCE_DIR}/imgui_demo.cpp
     ${rlimgui_SOURCE_DIR}/rlImGui.cpp
 )
 
@@ -62,6 +64,13 @@ target_link_libraries(engine_gui PUBLIC raylib)
 add_executable(RealEngine
     src/main.cpp
     src/core/Engine.cpp
+    src/editor/Editor.cpp
+    src/editor/panels/EditorPanel.cpp
+    src/editor/panels/HierarchyPanel.cpp
+    src/editor/panels/ViewportPanel.cpp
+    src/editor/panels/InspectorPanel.cpp
+    src/editor/panels/ProjectPanel.cpp
+    src/editor/panels/ConsolePanel.cpp
 )
 
-target_link_libraries(RealEngine PRIVATE raylib engine_gui)
+target_link_libraries(RealEngine PRIVATE engine_gui)
