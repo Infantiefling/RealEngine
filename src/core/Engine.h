@@ -18,7 +18,8 @@ namespace real
         void Render();
         void Shutdown();
 
-        Editor m_Editor;
+        Scene m_Scene;
+        Editor m_Editor{m_Scene};
 
     };
 }

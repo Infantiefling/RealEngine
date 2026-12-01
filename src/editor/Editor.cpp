@@ -11,15 +11,17 @@
 
 namespace real
 {
+    Editor::Editor(Scene& scene) : m_Context{scene, std::nullopt} {}
+
     void Editor::Init()
     {
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
         ImGui::StyleColorsDark();
         ImGui::GetStyle().FrameRounding = 3.0f;
 
-        m_Panels.emplace_back(std::make_unique<HierarchyPanel>());
+        m_Panels.emplace_back(std::make_unique<HierarchyPanel>(m_Context));
         m_Panels.emplace_back(std::make_unique<ViewportPanel>());
-        m_Panels.emplace_back(std::make_unique<InspectorPanel>());
+        m_Panels.emplace_back(std::make_unique<InspectorPanel>(m_Context));
         m_Panels.emplace_back(std::make_unique<ProjectPanel>());
         m_Panels.emplace_back(std::make_unique<ConsolePanel>());
         for (const auto& panel : m_Panels)

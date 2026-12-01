@@ -50,6 +50,7 @@ add_library(engine_gui STATIC
     ${imgui_SOURCE_DIR}/imgui_draw.cpp
     ${imgui_SOURCE_DIR}/imgui_tables.cpp
     ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp
     ${rlimgui_SOURCE_DIR}/rlImGui.cpp
 )
 
@@ -73,4 +74,14 @@ add_executable(RealEngine
     src/editor/panels/ConsolePanel.cpp
 )
 
-target_link_libraries(RealEngine PRIVATE engine_gui)
+add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp)
+target_include_directories(engine_scene PUBLIC src)
+target_link_libraries(engine_scene PUBLIC raylib)
+target_link_libraries(RealEngine PRIVATE engine_gui engine_scene)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(SceneTests tests/SceneTests.cpp)
+    target_link_libraries(SceneTests PRIVATE engine_scene)
+    add_test(NAME SceneTests COMMAND SceneTests)
+endif()

@@ -17,7 +17,6 @@ namespace real
     }
     void Engine::Update(float deltaTime)
     {
-        // ...
     }
     void Engine::Shutdown()
     {
