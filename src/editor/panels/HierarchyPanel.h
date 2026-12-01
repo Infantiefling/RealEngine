@@ -19,6 +19,7 @@ namespace real
         std::optional<EntityId> m_DeleteTarget;
         std::optional<EntityId> m_RenameTarget;
         std::string m_NewName;
+        std::optional<EntityId> m_ExpandTarget;
         bool m_FocusRename = false;
     };
 }

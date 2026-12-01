@@ -1,4 +1,3 @@
-
 cmake_minimum_required(VERSION 3.20)
 
 project(RealEngine VERSION 0.1.0 LANGUAGES C CXX)
@@ -21,6 +20,7 @@ FetchContent_Declare(
 )
 
 FetchContent_MakeAvailable(raylib)
+target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
 # Dear ImGui
 FetchContent_Declare(
@@ -77,11 +77,19 @@ add_executable(RealEngine
 add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp)
 target_include_directories(engine_scene PUBLIC src)
 target_link_libraries(engine_scene PUBLIC raylib)
-target_link_libraries(RealEngine PRIVATE engine_gui engine_scene)
+add_library(engine_graphics STATIC
+    src/graphics/Renderer2D.cpp
+    src/graphics/ResourceManager.cpp
+)
+target_link_libraries(engine_graphics PUBLIC engine_scene)
+target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics)
 
 include(CTest)
 if(BUILD_TESTING)
     add_executable(SceneTests tests/SceneTests.cpp)
     target_link_libraries(SceneTests PRIVATE engine_scene)
     add_test(NAME SceneTests COMMAND SceneTests)
+    add_executable(GraphicsTests tests/GraphicsTests.cpp)
+    target_link_libraries(GraphicsTests PRIVATE engine_graphics)
+    add_test(NAME GraphicsTests COMMAND GraphicsTests)
 endif()

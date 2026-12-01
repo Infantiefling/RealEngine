@@ -2,6 +2,7 @@
 
 #include "panels/EditorPanel.h"
 #include "EditorContext.h"
+#include "graphics/ResourceManager.h"
 #include <vector>
 #include <memory>
 
@@ -17,6 +18,7 @@ namespace real
 
     private:
         EditorContext m_Context;
+        ResourceManager m_Resources;
         std::vector<std::unique_ptr<EditorPanel>> m_Panels;
 
         void DrawMenuBar();

@@ -8,21 +8,44 @@
 
 #include "imgui.h"
 #include "imgui_internal.h"
+#include <cstdlib>
 
 namespace real
 {
-    Editor::Editor(Scene& scene) : m_Context{scene, std::nullopt} {}
+    Editor::Editor(Scene& scene) : m_Context{scene, std::nullopt},
+        m_Resources(ResourceManager::FindAssetRoot()) {}
 
     void Editor::Init()
     {
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+#if defined(_WIN32)
+        // Пути приходят в UTF-8. Добавляем системные глифы к уже выбранному шрифту.
+        wchar_t* windowsDir = nullptr;
+        size_t length = 0;
+        if (_wdupenv_s(&windowsDir, &length, L"SystemRoot") == 0 && windowsDir)
+        {
+            auto path = std::filesystem::path(windowsDir) / "Fonts" / "segoeui.ttf";
+            std::free(windowsDir);
+            std::error_code error;
+            if (std::filesystem::is_regular_file(path,error))
+            {
+                auto bytes = path.u8string();
+                std::string filename(bytes.begin(),bytes.end());
+                ImFontConfig config;
+                config.MergeMode = true;
+                auto* atlas = ImGui::GetIO().Fonts;
+                config.DstFont = atlas->Fonts[0];
+                atlas->AddFontFromFileTTF(filename.c_str(),config.DstFont->LegacySize,&config);
+            }
+        }
+#endif
         ImGui::StyleColorsDark();
         ImGui::GetStyle().FrameRounding = 3.0f;
 
         m_Panels.emplace_back(std::make_unique<HierarchyPanel>(m_Context));
-        m_Panels.emplace_back(std::make_unique<ViewportPanel>());
+        m_Panels.emplace_back(std::make_unique<ViewportPanel>(m_Context, m_Resources));
         m_Panels.emplace_back(std::make_unique<InspectorPanel>(m_Context));
-        m_Panels.emplace_back(std::make_unique<ProjectPanel>());
+        m_Panels.emplace_back(std::make_unique<ProjectPanel>(m_Resources));
         m_Panels.emplace_back(std::make_unique<ConsolePanel>());
         for (const auto& panel : m_Panels)
         {
@@ -75,6 +98,7 @@ namespace real
             (*panel)->Shutdown();
         }
         m_Panels.clear();
+        m_Resources.Clear();
         m_IsPlaying = false;
     }
 

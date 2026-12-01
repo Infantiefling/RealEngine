@@ -24,6 +24,11 @@ namespace real
         ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
         if (children.empty()) flags |= ImGuiTreeNodeFlags_Leaf;
         if (m_Context.selected == id) flags |= ImGuiTreeNodeFlags_Selected;
+        if (m_ExpandTarget == id)
+        {
+            ImGui::SetNextItemOpen(true);
+            m_ExpandTarget.reset();
+        }
         const bool renaming = m_RenameTarget == id;
         if (m_FocusRename && m_RenameTarget && scene.IsDescendantOf(*m_RenameTarget, id))
             ImGui::SetNextItemOpen(true);
@@ -75,7 +80,7 @@ namespace real
             if (ImGui::BeginDragDropTarget())
             {
                 if (const auto* payload = ImGui::AcceptDragDropPayload("REAL_ENTITY"))
-                    scene.SetParent(*static_cast<const EntityId*>(payload->Data), id);
+                    if (scene.SetParent(*static_cast<const EntityId*>(payload->Data), id)) m_ExpandTarget = id;
                 ImGui::EndDragDropTarget();
             }
             if (ImGui::BeginPopupContextItem("Actions"))
@@ -84,6 +89,7 @@ namespace real
                 {
                     auto child = scene.CreateEntity().GetId();
                     scene.SetParent(child, id);
+                    m_ExpandTarget = id;
                     m_Context.selected = child;
                 }
                 if (ImGui::MenuItem("Rename")) BeginRename(*entity);
@@ -124,6 +130,14 @@ namespace real
             }
         }
 
+        ImGui::Selectable("Scene", false);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Drop here to move an entity to the scene root.");
+        if (ImGui::BeginDragDropTarget())
+        {
+            if (const auto* payload = ImGui::AcceptDragDropPayload("REAL_ENTITY"))
+                scene.RemoveParent(*static_cast<const EntityId*>(payload->Data));
+            ImGui::EndDragDropTarget();
+        }
         for (auto id : scene.GetRootEntities()) DrawNode(id);
         if (m_DeleteTarget && !ImGui::IsPopupOpen("Delete Entity")) ImGui::OpenPopup("Delete Entity");
         if (ImGui::BeginPopupModal("Delete Entity", nullptr, ImGuiWindowFlags_AlwaysAutoResize))

@@ -7,7 +7,10 @@ namespace real
 {
     static bool BeginFields()
     {
-        if (!ImGui::BeginTable("Fields", 2, ImGuiTableFlags_SizingStretchProp)) return false;
+        bool stacked = ImGui::GetContentRegionAvail().x < ImGui::GetFontSize()*16;
+        if (!ImGui::BeginTable(stacked ? "StackedFields" : "Fields", stacked ? 1 : 2,
+            ImGuiTableFlags_SizingStretchProp)) return false;
+        if (stacked) return true;
         ImGui::TableSetupColumn("Property", ImGuiTableColumnFlags_WidthStretch, 0.40f);
         ImGui::TableSetupColumn("Value", ImGuiTableColumnFlags_WidthStretch, 0.60f);
         return true;
@@ -19,7 +22,12 @@ namespace real
         ImGui::TableSetColumnIndex(0);
         ImGui::AlignTextToFramePadding();
         ImGui::TextWrapped("%s", label);
-        ImGui::TableSetColumnIndex(1);
+        if (ImGui::TableGetColumnCount() == 1)
+        {
+            ImGui::TableNextRow();
+            ImGui::TableSetColumnIndex(0);
+        }
+        else ImGui::TableSetColumnIndex(1);
         ImGui::SetNextItemWidth(-1);
     }
 
@@ -33,13 +41,14 @@ namespace real
         ImGui::AlignTextToFramePadding();
         ImGui::TextUnformatted("X");
         ImGui::SameLine(0, gap);
-        ImGui::SetNextItemWidth(width);
-        ImGui::DragFloat("##X", &vector.x, 0.1f);
-        ImGui::SameLine(0, gap);
+        bool twoRows = width < ImGui::CalcTextSize("-1.23456e+38").x + ImGui::GetStyle().FramePadding.x*2;
+        ImGui::SetNextItemWidth(twoRows ? -1.0f : width);
+        ImGui::DragFloat("##X", &vector.x, 0.1f, 0, 0, "%.6g");
+        if (!twoRows) ImGui::SameLine(0, gap);
         ImGui::TextUnformatted("Y");
         ImGui::SameLine(0, gap);
         ImGui::SetNextItemWidth(-1);
-        ImGui::DragFloat("##Y", &vector.y, 0.1f);
+        ImGui::DragFloat("##Y", &vector.y, 0.1f, 0, 0, "%.6g");
         ImGui::PopID();
     }
 
@@ -55,13 +64,29 @@ namespace real
     {
         Field("Texture Path");
         ImGui::InputText("##Texture Path", &value.texturePath);
+        if (ImGui::BeginDragDropTarget())
+        {
+            if (auto* payload = ImGui::AcceptDragDropPayload("REAL_TEXTURE"))
+                value.texturePath = static_cast<const char*>(payload->Data);
+            ImGui::EndDragDropTarget();
+        }
         DrawVector("Size", value.size);
         auto color = ColorNormalize(value.tint);
-        float rgba[]{color.x, color.y, color.z, color.w};
+        float rgb[]{color.x, color.y, color.z};
         Field("Tint");
-        if (ImGui::ColorEdit4("##Tint", rgba)) value.tint = ColorFromNormalized({rgba[0], rgba[1], rgba[2], rgba[3]});
+        if (ImGui::ColorEdit3("##Tint", rgb, ImGuiColorEditFlags_NoInputs))
+        {
+            auto tint = ColorFromNormalized({rgb[0],rgb[1],rgb[2],1});
+            tint.a = value.tint.a;
+            value.tint = tint;
+        }
+        Field("Opacity");
+        float opacity = value.tint.a * (100.0f/255.0f);
+        if (ImGui::SliderFloat("##Opacity",&opacity,0,100,"%.0f%%",ImGuiSliderFlags_AlwaysClamp))
+            value.tint.a = static_cast<unsigned char>(opacity * 2.55f + 0.5f);
+        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Fill opacity, or a multiplier for the texture's own alpha.");
         Field("Layer");
-        ImGui::InputInt("##Layer", &value.layer);
+        ImGui::InputInt("##Layer", &value.layer, 0, 0);
         Field("Visible");
         ImGui::Checkbox("##Visible", &value.visible);
         Field("Flip X");
@@ -150,7 +175,7 @@ namespace real
                     if (const auto world = scene.GetWorldTransform(entity.GetId()))
                     {
                         Field("World Position");
-                        ImGui::TextDisabled("X %.2f  Y %.2f", world->m12, world->m13);
+                        ImGui::TextWrapped("X %.2f  Y %.2f", world->m12, world->m13);
                     }
                 }
                 ImGui::EndTable();
