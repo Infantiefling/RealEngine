@@ -9,11 +9,12 @@ namespace real
     {
     public:
         ScriptSystem(Scene& scene, PhysicsSystem& physics, const ScriptRegistry& registry,
-            const Input& input, std::vector<std::string>& messages);
+            const Input& input, std::vector<std::string>& messages, AudioBank& audio, unsigned restartCount);
         ~ScriptSystem();
         ScriptSystem(const ScriptSystem&) = delete;
         ScriptSystem& operator=(const ScriptSystem&) = delete;
         void Start();
+        void DrawHud(const HudCanvas& canvas);
         void Update(float dt);
         void FixedUpdate(float dt);
         void Dispatch(std::span<const PhysicsEvent> events);
@@ -28,6 +29,8 @@ namespace real
             std::unique_ptr<Script> script;
             bool failed = false;
         };
+        AudioBank& m_Audio;
+        unsigned m_RestartCount;
         Scene& m_Scene;
         PhysicsSystem& m_Physics;
         const ScriptRegistry& m_Registry;

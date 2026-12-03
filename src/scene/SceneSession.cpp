@@ -9,7 +9,8 @@ namespace real
         m_Input = {};
         m_Runtime.emplace(m_LoadedLevel ? *m_LoadedLevel : m_Edit);
         m_Physics.emplace(*m_Runtime);
-        m_Scripts.emplace(*m_Runtime, *m_Physics, m_Registry, m_Input, m_Messages);
+        if (!m_Audio) m_Audio.emplace(m_AssetRoot);
+        m_Scripts.emplace(*m_Runtime, *m_Physics, m_Registry, m_Input, m_Messages, *m_Audio, m_RestartCount);
         ++m_Generation;
         m_Scripts->Start();
     }
@@ -20,6 +21,8 @@ namespace real
         m_Physics.reset();
         m_Runtime.reset();
         m_LoadedLevel.reset();
+        m_Audio.reset();
+        m_RestartCount = 0;
         m_Input = {};
     }
     void SceneSession::ApplyRequest(const std::filesystem::path& path)
@@ -42,6 +45,8 @@ namespace real
         }
         m_Scripts.reset();
         m_Physics.reset();
+        m_Audio->Stop();
+        m_RestartCount = path.empty() ? m_RestartCount + 1 : 0;
         BeginRuntime();
     }
     PhysicsSystem* SceneSession::GetPhysics() { return m_Physics ? &*m_Physics : nullptr; }
@@ -53,9 +58,14 @@ namespace real
     std::vector<std::string> SceneSession::TakeMessages() { return std::exchange(m_Messages, {}); }
     unsigned long long SceneSession::GetGeneration() const { return m_Generation; }
 
+    void SceneSession::DrawHud(Vector2 size)
+    {
+        if (m_Scripts) m_Scripts->DrawHud(HudCanvas(size));
+    }
     void SceneSession::Update(float deltaTime, const InputFrame& frame)
     {
         if (!m_Scripts) return;
+        m_Audio->Update();
         m_Input.BeginFrame(frame);
         m_Scripts->Update(deltaTime);
         m_Physics->Update(deltaTime, [&](float dt)

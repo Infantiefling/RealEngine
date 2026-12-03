@@ -7,6 +7,7 @@ namespace real
     {
     public:
         void Start();
+        void DrawHud(Vector2 size);
         void Stop();
         bool IsPlaying() const;
         Scene& GetActiveScene();
@@ -27,6 +28,8 @@ namespace real
         std::filesystem::path m_AssetRoot;
         unsigned long long m_Generation = 0;
         std::optional<Scene> m_LoadedLevel;
+        std::optional<AudioBank> m_Audio;
+        unsigned m_RestartCount = 0;
         std::optional<Scene> m_Runtime;
         std::optional<PhysicsSystem> m_Physics;
         std::optional<ScriptSystem> m_Scripts;

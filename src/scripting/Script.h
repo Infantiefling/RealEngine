@@ -1,5 +1,6 @@
 #pragma once
 #include "ScriptContext.h"
+#include "graphics/HudCanvas.h"
 
 namespace real
 {
@@ -22,6 +23,7 @@ namespace real
         virtual void OnTriggerEnter(const ScriptContact&) {}
         virtual void OnTriggerStay(const ScriptContact&) {}
         virtual void OnTriggerExit(const ScriptContact&) {}
+        virtual void OnDrawHud(const HudCanvas&) {}
         virtual void OnDestroy() {}
     protected:
         ScriptContext& Context() const;

@@ -1,0 +1,4081 @@
+{
+  "version": 1,
+  "lastEntityId": 99,
+  "entities": [
+    {
+      "id": 1,
+      "name": "Runner",
+      "tag": "DashPlayer",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            0.0,
+            69.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "BoxCollider": {
+          "size": [
+            22.0,
+            22.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        },
+        "Rigidbody": {
+          "bodyType": "Dynamic",
+          "velocity": [
+            0.0,
+            0.0
+          ],
+          "mass": 1.0,
+          "gravityScale": 1.0
+        },
+        "Script": {
+          "scriptName": "RealDashPlayer",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Signal shell",
+      "tag": "DashSkin",
+      "active": true,
+      "parent": 1,
+      "components": {
+        "Transform": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/cube.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 5,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Tracking camera",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            112.0,
+            -4.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "Camera": {
+          "zoom": 1.0,
+          "isPrimary": true
+        },
+        "Script": {
+          "scriptName": "DashCameraFollow",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Ionosphere",
+      "tag": "DistantLayer",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Night skyline 1",
+      "tag": "",
+      "active": true,
+      "parent": 4,
+      "components": {
+        "Transform": {
+          "position": [
+            -1024.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/night.png",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": -10,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Night skyline 2",
+      "tag": "",
+      "active": true,
+      "parent": 4,
+      "components": {
+        "Transform": {
+          "position": [
+            0.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/night.png",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": -10,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Night skyline 3",
+      "tag": "",
+      "active": true,
+      "parent": 4,
+      "components": {
+        "Transform": {
+          "position": [
+            1024.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/night.png",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": -10,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Night skyline 4",
+      "tag": "",
+      "active": true,
+      "parent": 4,
+      "components": {
+        "Transform": {
+          "position": [
+            2048.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/night.png",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": -10,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Night skyline 5",
+      "tag": "",
+      "active": true,
+      "parent": 4,
+      "components": {
+        "Transform": {
+          "position": [
+            3072.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/night.png",
+          "size": [
+            1024.0,
+            576.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": -10,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Runway",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2976.0,
+            108.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "BoxCollider": {
+          "size": [
+            7080.0,
+            56.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 11,
+      "name": "Track panel 1",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -3360.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 12,
+      "name": "Track panel 2",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -3104.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 13,
+      "name": "Track panel 3",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -2848.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 14,
+      "name": "Track panel 4",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -2592.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 15,
+      "name": "Track panel 5",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -2336.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 16,
+      "name": "Track panel 6",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -2080.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 17,
+      "name": "Track panel 7",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -1824.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 18,
+      "name": "Track panel 8",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -1568.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "name": "Track panel 9",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -1312.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 20,
+      "name": "Track panel 10",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -1056.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/rail.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 21,
+      "name": "Track panel 11",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -800.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 22,
+      "name": "Track panel 12",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -544.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 23,
+      "name": "Track panel 13",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -288.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 24,
+      "name": "Track panel 14",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            -32.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 25,
+      "name": "Track panel 15",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            224.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 26,
+      "name": "Track panel 16",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            480.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 27,
+      "name": "Track panel 17",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            736.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 28,
+      "name": "Track panel 18",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            992.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 29,
+      "name": "Track panel 19",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            1248.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 30,
+      "name": "Track panel 20",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            1504.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 31,
+      "name": "Track panel 21",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            1760.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 32,
+      "name": "Track panel 22",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            2016.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 33,
+      "name": "Track panel 23",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            2272.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 34,
+      "name": "Track panel 24",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            2528.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 35,
+      "name": "Track panel 25",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            2784.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 36,
+      "name": "Track panel 26",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            3040.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 37,
+      "name": "Track panel 27",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            3296.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 38,
+      "name": "Track panel 28",
+      "tag": "",
+      "active": true,
+      "parent": 10,
+      "components": {
+        "Transform": {
+          "position": [
+            3552.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/furnace.png",
+          "size": [
+            256.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 39,
+      "name": "Phase vault",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3440.0,
+            -108.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "BoxCollider": {
+          "size": [
+            2880.0,
+            56.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 40,
+      "name": "Vault panel 1",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            -1320.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 41,
+      "name": "Vault panel 2",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            -1080.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 42,
+      "name": "Vault panel 3",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            -840.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 43,
+      "name": "Vault panel 4",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            -600.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 44,
+      "name": "Vault panel 5",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            -360.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 45,
+      "name": "Vault panel 6",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            -120.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 46,
+      "name": "Vault panel 7",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            120.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 47,
+      "name": "Vault panel 8",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            360.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 48,
+      "name": "Vault panel 9",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            600.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 49,
+      "name": "Vault panel 10",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            840.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 50,
+      "name": "Vault panel 11",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            1080.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 51,
+      "name": "Vault panel 12",
+      "tag": "",
+      "active": true,
+      "parent": 39,
+      "components": {
+        "Transform": {
+          "position": [
+            1320.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/vault.png",
+          "size": [
+            240.0,
+            56.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        }
+      }
+    },
+    {
+      "id": 52,
+      "name": "Floor needle 400",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            400.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 53,
+      "name": "Floor needle 840",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            840.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 54,
+      "name": "Floor needle 1200",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1200.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 55,
+      "name": "Floor needle 1222",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1222.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 56,
+      "name": "Floor needle 1920",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1920.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 57,
+      "name": "Floor needle 1944",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1944.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 58,
+      "name": "Floor needle 2390",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2390.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 59,
+      "name": "Floor needle 2860",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2860.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 60,
+      "name": "Floor needle 3360",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3360.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 61,
+      "name": "Floor needle 3840",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3840.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 62,
+      "name": "Floor needle 4290",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4290.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 63,
+      "name": "Floor needle 5040",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5040.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 64,
+      "name": "Floor needle 5430",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5430.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 65,
+      "name": "Floor needle 5454",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5454.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 66,
+      "name": "Floor needle 5745",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5745.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 67,
+      "name": "Floor needle 5770",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5770.0,
+            68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 68,
+      "name": "Ceiling needle 2630",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2630.0,
+            -68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 69,
+      "name": "Ceiling needle 3610",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3610.0,
+            -68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 70,
+      "name": "Ceiling needle 4050",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4050.0,
+            -68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 71,
+      "name": "Ceiling needle 4530",
+      "tag": "DashHazard",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4530.0,
+            -68.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spike.png",
+          "size": [
+            26.0,
+            26.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": true
+        },
+        "BoxCollider": {
+          "size": [
+            17.0,
+            21.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashHazard",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 72,
+      "name": "Raised plinth 1560",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1560.0,
+            65.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/block.png",
+          "size": [
+            50.0,
+            30.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            50.0,
+            30.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 73,
+      "name": "Raised plinth 6000",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            6000.0,
+            65.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/block.png",
+          "size": [
+            50.0,
+            30.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            50.0,
+            30.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 74,
+      "name": "Impulse strip 1850",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1850.0,
+            76.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/pad.png",
+          "size": [
+            40.0,
+            12.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            30.0,
+            9.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashJumpPad",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 75,
+      "name": "Impulse strip 5670",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5670.0,
+            76.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/pad.png",
+          "size": [
+            40.0,
+            12.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            30.0,
+            9.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashJumpPad",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 76,
+      "name": "ToSpider",
+      "tag": "ToSpider",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2130.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/spider-gate.png",
+          "size": [
+            54.0,
+            160.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 1,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            22.0,
+            160.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashModePortal",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 77,
+      "name": "ToCube",
+      "tag": "ToCube",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4780.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/cube-gate.png",
+          "size": [
+            54.0,
+            160.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 1,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            22.0,
+            160.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashModePortal",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 78,
+      "name": "Lower orbit token",
+      "tag": "DashCoin",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3200.0,
+            65.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/coin.png",
+          "size": [
+            27.0,
+            27.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            24.0,
+            24.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashSecretCoin",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 79,
+      "name": "Arrival beacon",
+      "tag": "DashFinish",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            6300.0,
+            0.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/finish.png",
+          "size": [
+            58.0,
+            160.0
+          ],
+          "tint": [
+            255,
+            255,
+            255,
+            255
+          ],
+          "layer": 2,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            20.0,
+            180.0
+          ],
+          "offset": [
+            0.0,
+            0.0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DashLevelFinish",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 80,
+      "name": "Relay 1",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            180.0,
+            -25.0
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 81,
+      "name": "Relay 2",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            497.0,
+            -9.853522300720215
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 82,
+      "name": "Relay 3",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            814.0,
+            -8.632646560668945
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 83,
+      "name": "Relay 4",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1131.0,
+            -22.459840774536133
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 84,
+      "name": "Relay 5",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1448.0,
+            -38.62244415283203
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 85,
+      "name": "Relay 6",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            1765.0,
+            -42.26063537597656
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 86,
+      "name": "Relay 7",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2082.0,
+            -30.029478073120117
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 87,
+      "name": "Relay 8",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2399.0,
+            -13.174241065979004
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 88,
+      "name": "Relay 9",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            2716.0,
+            -7.191551685333252
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 89,
+      "name": "Relay 10",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3033.0,
+            -17.581867218017578
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 90,
+      "name": "Relay 11",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3350.0,
+            -34.792381286621094
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 91,
+      "name": "Relay 12",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3667.0,
+            -42.99982452392578
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 92,
+      "name": "Relay 13",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            3984.0,
+            -34.6583137512207
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 93,
+      "name": "Relay 14",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4301.0,
+            -17.436992645263672
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 94,
+      "name": "Relay 15",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4618.0,
+            -7.1690673828125
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 95,
+      "name": "Relay 16",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            4935.0,
+            -13.294818878173828
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 96,
+      "name": "Relay 17",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5252.0,
+            -30.182260513305664
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 97,
+      "name": "Relay 18",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5569.0,
+            -42.30515670776367
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 98,
+      "name": "Relay 19",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            5886.0,
+            -38.51776885986328
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    },
+    {
+      "id": 99,
+      "name": "Relay 20",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            6203.0,
+            -22.302209854125977
+          ],
+          "rotation": 0.0,
+          "scale": [
+            1.0,
+            1.0
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "realdash/relay.png",
+          "size": [
+            38.0,
+            38.0
+          ],
+          "tint": [
+            175,
+            149,
+            207,
+            120
+          ],
+          "layer": -3,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        }
+      }
+    }
+  ]
+}

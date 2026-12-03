@@ -5,8 +5,8 @@
 namespace real
 {
     ScriptSystem::ScriptSystem(Scene& scene, PhysicsSystem& physics, const ScriptRegistry& registry,
-        const Input& input, std::vector<std::string>& messages)
-        : m_Scene(scene), m_Physics(physics), m_Registry(registry), m_Input(input), m_Messages(messages) {}
+        const Input& input, std::vector<std::string>& messages, AudioBank& audio, unsigned restartCount)
+        : m_Audio(audio), m_RestartCount(restartCount), m_Scene(scene), m_Physics(physics), m_Registry(registry), m_Input(input), m_Messages(messages) {}
 
     template<class F>
     void ScriptSystem::Guard(Instance& instance, const char* handler, F&& callback)
@@ -81,6 +81,11 @@ namespace real
             }
             m_Scene.DestroyEntity(root);
         }
+    }
+    void ScriptSystem::DrawHud(const HudCanvas& canvas)
+    {
+        for (auto& [id, slot] : m_Instances)
+            if (Runnable(id,slot)) Guard(slot,"OnDrawHud",[&] { slot.script->OnDrawHud(canvas); });
     }
     void ScriptSystem::Start() { Sync(); Flush(); }
     void ScriptSystem::Update(float dt)

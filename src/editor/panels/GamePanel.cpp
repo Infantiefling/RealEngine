@@ -46,6 +46,7 @@ namespace real
         BeginMode2D(*camera);
         Renderer2D::Draw(scene,Renderer2D::Collect(scene),m_Resources);
         EndMode2D();
+        m_Context.session.DrawHud({float(width),float(height)});
         rlColorMask(true,true,true,true);
         EndTextureMode();
         const auto origin = ImGui::GetCursorScreenPos();

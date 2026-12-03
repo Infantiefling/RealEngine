@@ -5,6 +5,14 @@
 namespace real
 {
     ScriptContext::ScriptContext(ScriptSystem& system, EntityId id) : m_System(system), m_Id(id) {}
+    SpatialQuery ScriptContext::Query() const { return SpatialQuery(Objects()); }
+    AudioBank& ScriptContext::Audio() const { return m_System.m_Audio; }
+    unsigned ScriptContext::RestartCount() const { return m_System.m_RestartCount; }
+    Script* ScriptContext::FindScript(EntityId id) const
+    {
+        auto it = m_System.m_Instances.find(id);
+        return it != m_System.m_Instances.end() && m_System.Runnable(id,it->second) ? it->second.script.get() : nullptr;
+    }
     EntityId ScriptContext::Self() const { return m_Id; }
     const Scene& ScriptContext::Objects() const { return m_System.m_Scene; }
     const Input& ScriptContext::Controls() const { return m_System.m_Input; }

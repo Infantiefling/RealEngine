@@ -1,15 +1,22 @@
 #pragma once
 #include "Input.h"
+#include "physics/SpatialQuery.h"
+#include "audio/AudioBank.h"
 #include "physics/PhysicsSystem.h"
 #include <filesystem>
 
 namespace real
 {
     class ScriptSystem;
+    class Script;
     class ScriptContext
     {
     public:
         EntityId Self() const;
+        SpatialQuery Query() const;
+        AudioBank& Audio() const;
+        unsigned RestartCount() const;
+        Script* FindScript(EntityId id) const;
         const Scene& Objects() const;
         const Input& Controls() const;
         Entity* Find(EntityId id) const;

@@ -51,10 +51,7 @@ namespace real
         {
             if (!body.collider) return;
             auto world = *scene.GetWorldTransform(body.id);
-            auto box = Geometry2D::Bounds(Geometry2D::TransformBox(world,body.collider->size,body.collider->offset));
-            bool valid = Finite({box.x,box.y}) && Finite({box.width,box.height}) &&
-                std::abs(world.m0*world.m5-world.m1*world.m4) > 1e-8f;
-            body.bounds = valid ? box : Rectangle{};
+            body.bounds = Geometry2D::ColliderBounds(world,*body.collider);
         }
 
         // Минимальный сдвиг до одной из четырёх граней работает и при полном вложении AABB.
@@ -300,8 +297,16 @@ namespace real
                 float depth=0;
                 if (!ContactNormal(a.bounds,b.bounds,false,n,depth) ||
                     Vector2DotProduct(Vector2Subtract(b.Velocity(),a.Velocity()),n)>contactTolerance) continue;
-                if (a.inverseMass && n.y>0) a.rb->isGrounded=true;
-                if (b.inverseMass && n.y<0) b.rb->isGrounded=true;
+                auto supports = [&](const Body& body, Vector2 towardSurface)
+                {
+                    if (!body.inverseMass) return false;
+                    auto gravity = Vector2Scale(m_Gravity,body.rb->gravityScale);
+                    // Без ускорения сохраняем привычную опору на пол.
+                    if (gravity.x == 0 && gravity.y == 0) gravity = {0,1};
+                    return Vector2DotProduct(gravity,towardSurface) > 0;
+                };
+                if (supports(a,n)) a.rb->isGrounded = true;
+                if (supports(b,Vector2Negate(n))) b.rb->isGrounded = true;
             }
         }
         Publish(std::move(contacts));

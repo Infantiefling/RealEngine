@@ -85,7 +85,7 @@ add_executable(RealEngine
 )
 
 add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp
-    src/scene/Geometry2D.cpp src/physics/PhysicsSystem.cpp)
+    src/scene/Geometry2D.cpp src/physics/PhysicsSystem.cpp src/physics/SpatialQuery.cpp)
 target_include_directories(engine_scene PUBLIC src)
 target_link_libraries(engine_scene PUBLIC raylib)
 add_library(engine_graphics STATIC
@@ -97,6 +97,8 @@ add_library(engine_serialization STATIC src/serialization/SceneSerializer.cpp)
 target_link_libraries(engine_serialization PUBLIC engine_scene PRIVATE nlohmann_json::nlohmann_json)
 add_library(engine_runtime STATIC
     src/scene/SceneSession.cpp
+    src/audio/AudioBank.cpp
+    src/graphics/HudCanvas.cpp
     src/scripting/Input.cpp
     src/scripting/ScriptRegistry.cpp
     src/scripting/ScriptContext.cpp
@@ -106,7 +108,10 @@ target_link_libraries(engine_runtime PUBLIC engine_serialization)
 add_library(platformer_scripts STATIC examples/platformer/scripts/RegisterPlatformer.cpp)
 target_include_directories(platformer_scripts PUBLIC examples/platformer/scripts)
 target_link_libraries(platformer_scripts PUBLIC engine_runtime)
-target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics platformer_scripts)
+add_library(realdash_scripts STATIC examples/realdash/scripts/RegisterRealDash.cpp)
+target_include_directories(realdash_scripts PUBLIC examples/realdash/scripts)
+target_link_libraries(realdash_scripts PUBLIC engine_runtime)
+target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics platformer_scripts realdash_scripts)
 add_custom_command(TARGET RealEngine POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RealEngine>/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${nlohmann_json_SOURCE_DIR}/LICENSE.MIT"
@@ -116,6 +121,10 @@ add_custom_command(TARGET RealEngine POST_BUILD
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(RealDashTests tests/RealDashTests.cpp)
+    target_link_libraries(RealDashTests PRIVATE realdash_scripts)
+    add_test(NAME RealDashTests COMMAND RealDashTests "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+
     add_executable(ScriptTests tests/ScriptTests.cpp)
     target_link_libraries(ScriptTests PRIVATE platformer_scripts)
     add_test(NAME ScriptTests COMMAND ScriptTests "${CMAKE_CURRENT_SOURCE_DIR}/assets")

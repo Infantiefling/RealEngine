@@ -23,6 +23,14 @@ namespace real::Geometry2D
         return Vector2Transform(worldPoint, MatrixInvert(m));
     }
 
+    Rectangle ColliderBounds(Matrix world, const BoxColliderComponent& box)
+    {
+        if (!(box.size.x > 0 && box.size.y > 0) ||
+            !(std::abs(world.m0*world.m5-world.m4*world.m1) > 1e-8f)) return {};
+        const auto bounds = Bounds(TransformBox(world,box.size,box.offset));
+        return std::isfinite(bounds.x+bounds.width) && std::isfinite(bounds.y+bounds.height) ? bounds : Rectangle{};
+    }
+
     Rectangle Bounds(const Quad& corners)
     {
         Vector2 low = corners.front(), high = corners.front();

@@ -9,6 +9,7 @@ namespace real
     {
         Quad TransformBox(Matrix world, Vector2 size, Vector2 offset = {});
         Rectangle Bounds(const Quad& corners);
+        Rectangle ColliderBounds(Matrix world, const BoxColliderComponent& box);
         std::optional<Vector2> ToParentSpace(const Scene& scene, EntityId id, Vector2 worldPoint);
     }
 }
