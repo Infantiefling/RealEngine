@@ -1,4 +1,5 @@
 #include "HierarchyPanel.h"
+#include "editor/EditorStyle.h"
 #include "imgui.h"
 #include <limits>
 #include "misc/cpp/imgui_stdlib.h"
@@ -31,7 +32,7 @@ namespace real
         auto* entity = scene.FindEntity(id);
         const auto children = scene.GetChildren(id);
         ImGui::PushID(std::to_string(id).c_str());
-        ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth;
+        ImGuiTreeNodeFlags flags = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_FramePadding;
         if (children.empty()) flags |= ImGuiTreeNodeFlags_Leaf;
         if (m_Context.selected == id) flags |= ImGuiTreeNodeFlags_Selected;
         if (m_ExpandTarget == id)
@@ -47,7 +48,9 @@ namespace real
             flags &= ~ImGuiTreeNodeFlags_SpanAvailWidth;
             flags |= ImGuiTreeNodeFlags_NoTreePushOnOpen;
         }
+        if (!entity->IsActive()) ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
         const bool open = ImGui::TreeNodeEx("node", flags, "%s", renaming ? "" : entity->GetName().c_str());
+        if (!entity->IsActive()) ImGui::PopStyleColor();
 
         if (m_Context.session.IsPlaying())
         {
@@ -127,13 +130,25 @@ namespace real
     void HierarchyPanel::DrawContent()
     {
         auto& scene = m_Context.GetScene();
+        const auto drawTree = [&]
+        {
+            const auto& style = ImGui::GetStyle();
+            ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, {style.FramePadding.x, style.FramePadding.y * 0.5f});
+            ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, {style.ItemSpacing.x, style.ItemSpacing.y * 0.5f});
+            for (auto id : scene.GetRootEntities()) DrawNode(id);
+            ImGui::PopStyleVar(2);
+        };
         if (m_Context.session.IsPlaying())
         {
-            for (auto id : scene.GetRootEntities()) DrawNode(id);
+            ImGui::SeparatorText("Scene");
+            drawTree();
             return;
         }
         ImGui::BeginDisabled(scene.GetLastId() == std::numeric_limits<EntityId>::max());
-        if (ImGui::Button("Create Empty Entity"))
+        const float available = ImGui::GetContentRegionAvail().x;
+        const char* create = available >= EditorStyle::ButtonWidth("Create Empty Entity")
+            ? "Create Empty Entity" : "Create Entity";
+        if (EditorStyle::IconButton(create, EditorStyle::Icon::Add, available))
         {
             m_Context.selected = scene.CreateEntity().GetId();
             m_Context.dirty = true;
@@ -157,7 +172,10 @@ namespace real
             }
         }
 
-        ImGui::Selectable("Scene", false);
+        ImGui::Spacing();
+        ImGui::PushStyleColor(ImGuiCol_Text, EditorStyle::accent);
+        ImGui::Selectable("Scene", false, 0, {0, ImGui::GetFrameHeight()});
+        ImGui::PopStyleColor();
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("Drop here to move an entity to the scene root.");
         if (ImGui::BeginDragDropTarget())
         {
@@ -168,7 +186,7 @@ namespace real
             }
             ImGui::EndDragDropTarget();
         }
-        for (auto id : scene.GetRootEntities()) DrawNode(id);
+        drawTree();
         if (m_DeleteTarget && !ImGui::IsPopupOpen("Delete Entity")) ImGui::OpenPopup("Delete Entity");
         if (m_DeleteTarget && ImGui::BeginPopupModal("Delete Entity", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
         {

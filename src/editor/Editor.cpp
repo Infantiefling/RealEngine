@@ -1,4 +1,5 @@
 #include "Editor.h"
+#include "EditorStyle.h"
 
 #include "panels/ConsolePanel.h"
 #include "panels/GamePanel.h"
@@ -9,7 +10,7 @@
 
 #include "imgui.h"
 #include "imgui_internal.h"
-#include <cstdlib>
+#include <algorithm>
 
 namespace real
 {
@@ -20,29 +21,7 @@ namespace real
     {
         m_Context.session.SetAssetRoot(m_Resources.GetRoot());
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
-#if defined(_WIN32)
-        // Пути приходят в UTF-8. Добавляем системные глифы к уже выбранному шрифту.
-        wchar_t* windowsDir = nullptr;
-        size_t length = 0;
-        if (_wdupenv_s(&windowsDir, &length, L"SystemRoot") == 0 && windowsDir)
-        {
-            auto path = std::filesystem::path(windowsDir) / "Fonts" / "segoeui.ttf";
-            std::free(windowsDir);
-            std::error_code error;
-            if (std::filesystem::is_regular_file(path,error))
-            {
-                auto bytes = path.u8string();
-                std::string filename(bytes.begin(),bytes.end());
-                ImFontConfig config;
-                config.MergeMode = true;
-                auto* atlas = ImGui::GetIO().Fonts;
-                config.DstFont = atlas->Fonts[0];
-                atlas->AddFontFromFileTTF(filename.c_str(),config.DstFont->LegacySize,&config);
-            }
-        }
-#endif
-        ImGui::StyleColorsDark();
-        ImGui::GetStyle().FrameRounding = 3.0f;
+        EditorStyle::Apply();
 
         m_Panels.emplace_back(std::make_unique<HierarchyPanel>(m_Context));
         m_Panels.emplace_back(std::make_unique<ViewportPanel>(m_Context, m_Resources));
@@ -202,16 +181,17 @@ namespace real
 
     void Editor::DrawToolbar()
     {
-        constexpr float buttonWidth = 64.0f;
-        const float toolbarWidth = 2.0f * buttonWidth + ImGui::GetStyle().ItemSpacing.x;
+        using namespace EditorStyle;
+        const bool playing = m_Context.session.IsPlaying();
+        const auto& style = ImGui::GetStyle();
+        const float buttonWidth = std::max(ButtonWidth("Play"), ButtonWidth("Stop"));
+        const float modeWidth = ImGui::CalcTextSize("PLAY MODE").x;
+        const float toolbarWidth = 2 * buttonWidth + style.ItemSpacing.x + modeWidth + 2 * style.FramePadding.x;
         const float offset = (ImGui::GetContentRegionAvail().x - toolbarWidth) * 0.5f;
-        if (offset > 0.0f)
-        {
-            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offset);
-        }
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(style.FramePadding.x, offset));
 
-        ImGui::BeginDisabled(m_Context.session.IsPlaying());
-        if (ImGui::Button("Play", ImVec2(buttonWidth, 0.0f)))
+        ImGui::BeginDisabled(playing);
+        if (IconButton("Play", Icon::Play, buttonWidth, !playing))
         {
             m_Context.session.Start();
             ResetInteraction();
@@ -221,13 +201,17 @@ namespace real
 
         ImGui::SameLine();
         ImGui::BeginDisabled(!m_Context.session.IsPlaying());
-        if (ImGui::Button("Stop", ImVec2(buttonWidth, 0.0f)))
+        if (IconButton("Stop", Icon::Stop, buttonWidth, playing))
         {
             m_Context.session.Stop();
             ResetInteraction();
             ImGui::SetWindowFocus("Viewport");
         }
         ImGui::EndDisabled();
+        ImGui::SameLine(0, 2 * style.FramePadding.x);
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextColored(playing ? success : style.Colors[ImGuiCol_TextDisabled],
+            "%s", playing ? "PLAY MODE" : "EDIT MODE");
         ImGui::Separator();
     }
 

@@ -20,9 +20,11 @@ void EditorPanel::Render(bool readOnly)
 {
     if (ImGui::Begin(m_Name.c_str()))
     {
+        if (readOnly) ImGui::PushStyleVar(ImGuiStyleVar_DisabledAlpha, 0.81f);
         ImGui::BeginDisabled(readOnly);
         DrawContent();
         ImGui::EndDisabled();
+        if (readOnly) ImGui::PopStyleVar();
     }
     ImGui::End();
 }

@@ -1,4 +1,5 @@
 #include "ViewportPanel.h"
+#include "editor/EditorStyle.h"
 #include "imgui.h"
 #include "rlImGui.h"
 #include "rlgl.h"
@@ -40,11 +41,21 @@ namespace real
 
     void ViewportPanel::DrawContent()
     {
-        for (auto [tool, name] : {std::pair{Tool::Move,"Move (G)"}, {Tool::Rotate,"Rotate (R)"}, {Tool::Scale,"Scale (S)"}})
+        using EditorStyle::Icon;
+        struct ToolButton { Tool tool; const char* name; const char* hint; Icon icon; };
+        for (const auto& [tool, name, hint, icon] : {
+            ToolButton{Tool::Move, "Move", "Move (G)", Icon::Move},
+            ToolButton{Tool::Rotate, "Rotate", "Rotate (R)", Icon::Rotate},
+            ToolButton{Tool::Scale, "Scale", "Scale (S)", Icon::Scale}})
         {
-            if (tool != Tool::Move) ImGui::SameLine();
-            if (ImGui::RadioButton(name, m_Tool == tool)) { m_Tool = tool; m_Drag.reset(); }
-            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s: drag the handle. F: focus selection.", name);
+            if (tool != Tool::Move)
+            {
+                const auto edge = ImGui::GetWindowPos().x + ImGui::GetWindowContentRegionMax().x;
+                if (ImGui::GetItemRectMax().x + ImGui::GetStyle().ItemSpacing.x
+                    + EditorStyle::ButtonWidth(name) <= edge) ImGui::SameLine();
+            }
+            if (EditorStyle::IconButton(name, icon, 0, m_Tool == tool)) { m_Tool = tool; m_Drag.reset(); }
+            if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s: drag the handle. F: focus selection.", hint);
         }
         const auto size = ImGui::GetContentRegionAvail();
         int width = static_cast<int>(size.x), height = static_cast<int>(size.y);
@@ -67,7 +78,7 @@ namespace real
         if (!m_Context.session.IsPlaying()) HandleInput({cursor.x-start.x,cursor.y-start.y}, ImGui::IsItemHovered(), sprites);
         if (m_Drag) sprites = Renderer2D::Collect(m_Context.GetScene());
         BeginTextureMode(m_Target);
-        ClearBackground({31,33,38,255});
+        ClearBackground(EditorStyle::canvas);
         // Содержимое холста уже смешано с фоном; при выводе в ImGui холст непрозрачен.
         rlColorMask(true,true,true,false);
         DrawScene(sprites);
@@ -177,11 +188,17 @@ namespace real
         while (step < 24) step *= 2;
         while (step > 96) step *= 0.5f;
         int width = m_Target.texture.width, height = m_Target.texture.height;
-        Color grid{50,53,59,255};
-        for (float x = std::fmod(zero.x,step); x < width; x += step) DrawLineV({x,0},{x,float(height)},grid);
-        for (float y = std::fmod(zero.y,step); y < height; y += step) DrawLineV({0,y},{float(width),y},grid);
-        DrawLineV({0,zero.y},{float(width),zero.y},{136,76,76,255});
-        DrawLineV({zero.x,0},{zero.x,float(height)},{79,131,96,255});
+        const auto drawGrid = [&](float spacing, Color color)
+        {
+            for (float x = std::fmod(zero.x, spacing); x < width; x += spacing)
+                DrawLineV({x,0}, {x,float(height)}, color);
+            for (float y = std::fmod(zero.y, spacing); y < height; y += spacing)
+                DrawLineV({0,y}, {float(width),y}, color);
+        };
+        drawGrid(step, EditorStyle::grid);
+        drawGrid(step * 4, EditorStyle::majorGrid);
+        DrawLineV({0,zero.y}, {float(width),zero.y}, EditorStyle::gridX);
+        DrawLineV({zero.x,0}, {zero.x,float(height)}, EditorStyle::gridY);
         BeginMode2D(m_Camera);
         for (auto id : scene.GetEntities())
         {
@@ -200,7 +217,7 @@ namespace real
             if (selected->HasComponent<SpriteRendererComponent>())
             {
                 auto q = Renderer2D::TransformBox(world,selected->GetComponent<SpriteRendererComponent>().size);
-                for (int i=0;i<4;++i) DrawLineEx(q[i],q[(i+1)%4],1.5f/m_Camera.zoom,GOLD);
+                for (int i=0;i<4;++i) DrawLineEx(q[i],q[(i+1)%4],1.5f/m_Camera.zoom,EditorStyle::selection);
             }
             if (selected->HasComponent<BoxColliderComponent>())
             {
@@ -218,7 +235,7 @@ namespace real
             const float s = GizmoScale();
             for (auto axis : {Vector2{1,0},Vector2{0,1}})
             {
-                Color color = axis.x ? Color{249,77,75,255} : Color{88,225,121,255};
+                Color color = axis.x ? EditorStyle::axisX : EditorStyle::axisY;
                 auto tip = Vector2Add(center,Vector2Scale(axis,arrowLength*s));
                 auto base = Vector2Subtract(tip,Vector2Scale(axis,13*s));
                 auto wing = Vector2Scale(Vector2{-axis.y,axis.x},7*s);
@@ -227,17 +244,17 @@ namespace real
             }
             auto r = gripRadius*s;
             Rectangle grip{center.x-r,center.y-r,2*r,2*r};
-            DrawRectangleRec(grip,{73,69,54,255});
-            DrawRectangleLinesEx(grip,2*s,GOLD);
+            DrawRectangleRec(grip, EditorStyle::gripFill);
+            DrawRectangleLinesEx(grip,2*s,EditorStyle::selection);
             return;
         }
-        DrawCircleLinesV(center,5,GOLD);
-        if (m_Tool == Tool::Rotate) DrawCircleLinesV(center,30,GOLD);
+        DrawCircleLinesV(center,5,EditorStyle::selection);
+        if (m_Tool == Tool::Rotate) DrawCircleLinesV(center,30,EditorStyle::selection);
         else
         {
             auto end = Vector2Add(center,{24,-24});
-            DrawLineEx(center,end,2,GOLD);
-            DrawRectangleV({end.x-4,end.y-4},{8,8},GOLD);
+            DrawLineEx(center,end,2,EditorStyle::selection);
+            DrawRectangleV({end.x-4,end.y-4},{8,8},EditorStyle::selection);
         }
     }
 }

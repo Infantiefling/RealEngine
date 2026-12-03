@@ -73,6 +73,7 @@ target_link_libraries(engine_gui PUBLIC raylib)
 add_executable(RealEngine
     src/main.cpp
     src/core/Engine.cpp
+    src/editor/EditorStyle.cpp
     src/editor/Editor.cpp
     src/editor/EditorFiles.cpp
     src/editor/panels/GamePanel.cpp
@@ -112,6 +113,15 @@ add_library(realdash_scripts STATIC examples/realdash/scripts/RegisterRealDash.c
 target_include_directories(realdash_scripts PUBLIC examples/realdash/scripts)
 target_link_libraries(realdash_scripts PUBLIC engine_runtime)
 target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics platformer_scripts realdash_scripts)
+add_custom_target(editor_fonts
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RealEngine>/editor-fonts"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/editor/fonts/NotoSans-Regular.ttf"
+            "${CMAKE_CURRENT_SOURCE_DIR}/src/editor/fonts/OFL.txt"
+            "$<TARGET_FILE_DIR:RealEngine>/editor-fonts"
+    VERBATIM
+)
+add_dependencies(RealEngine editor_fonts)
 add_custom_command(TARGET RealEngine POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RealEngine>/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${nlohmann_json_SOURCE_DIR}/LICENSE.MIT"

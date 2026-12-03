@@ -33,7 +33,13 @@ namespace real
         if (width < 1 || height < 1) return;
         auto& scene = m_Context.GetScene();
         auto camera = FindCamera(scene,{float(width),float(height)});
-        if (!camera) { ImGui::TextWrapped("No active primary camera with positive zoom."); return; }
+        if (!camera)
+        {
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+            ImGui::TextWrapped("No active primary camera with positive zoom.");
+            ImGui::PopStyleColor();
+            return;
+        }
         if (width != m_Target.texture.width || height != m_Target.texture.height)
         {
             Shutdown();

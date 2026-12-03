@@ -1,4 +1,5 @@
 #include "ProjectPanel.h"
+#include "editor/EditorStyle.h"
 #include "imgui.h"
 #include <algorithm>
 #include <vector>
@@ -18,17 +19,27 @@ namespace real
     void ProjectPanel::DrawContent()
     {
         auto root = m_Resources.GetRoot();
-        if (!m_Folder.empty())
+        using namespace EditorStyle;
+        ImGui::BeginDisabled(m_Folder.empty());
+        if (ImGui::Button("Up")) m_Folder = m_Folder.parent_path();
+        ImGui::EndDisabled();
+        const auto placeNext = [](const char* label)
         {
-            if (ImGui::Button("Up")) m_Folder = m_Folder.parent_path();
-            ImGui::SameLine();
-        }
-        ImGui::TextUnformatted(Utf8(fs::path("assets") / m_Folder).c_str());
+            const auto& style = ImGui::GetStyle();
+            if (ImGui::GetContentRegionAvail().x + ImGui::GetCursorScreenPos().x >=
+                ImGui::GetItemRectMax().x + style.ItemSpacing.x + ImGui::CalcTextSize(label).x + 2 * style.FramePadding.x)
+                ImGui::SameLine();
+        };
+        placeNext("Copy Folder Path");
         if (ImGui::Button("Copy Folder Path"))
             ImGui::SetClipboardText(Utf8(root / m_Folder).c_str());
-        ImGui::SameLine();
+        placeNext("Reload Textures");
         if (ImGui::Button("Reload Textures")) m_Resources.Clear();
-        ImGui::TextDisabled("Copy images into this folder, then drag one to Texture Path.");
+        const auto pathLabel = Utf8(fs::path("assets") / m_Folder);
+        ImGui::PushStyleColor(ImGuiCol_Text, accent);
+        ImGui::TextWrapped("%s", pathLabel.c_str());
+        ImGui::PopStyleColor();
+        ImGui::Separator();
 
         std::vector<fs::path> folders, files;
         std::error_code error;
@@ -47,16 +58,20 @@ namespace real
         std::sort(files.begin(),files.end());
         for (auto& name : folders)
         {
-            if (ImGui::Selectable((Utf8(name)+"/").c_str())) { m_Folder /= name; return; }
+            if (FileRow(Utf8(name).c_str(), Icon::Folder, warning)) { m_Folder /= name; return; }
         }
         for (auto& name : files)
         {
             auto path = Utf8(m_Folder / name);
-            if (ImGui::Selectable(Utf8(name).c_str(),false,ImGuiSelectableFlags_AllowDoubleClick) &&
-                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && path.ends_with(".scene.json") &&
+            const bool scene = path.ends_with(".scene.json");
+            const bool image = IsFileExtension(path.c_str(), ".png;.jpg;.jpeg;.bmp;.tga;.gif;.qoi;.psd;.hdr;.pic;.pnm");
+            const auto icon = scene ? Icon::Scene : (image ? Icon::Image : Icon::File);
+            const auto tint = scene ? accent : (image ? success : ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+            if (FileRow(Utf8(name).c_str(), icon, tint, ImGuiSelectableFlags_AllowDoubleClick) &&
+                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && scene &&
                 !m_Context.session.IsPlaying()) m_Context.openRequest = root / m_Folder / name;
-            if (IsFileExtension(path.c_str(),".png;.jpg;.jpeg;.bmp;.tga;.gif;.qoi;.psd;.hdr;.pic;.pnm")
-                && ImGui::BeginDragDropSource())
+            if (image && ImGui::IsItemHovered()) ImGui::SetTooltip("%s\nDrag to Texture Path.", Utf8(name).c_str());
+            if (image && ImGui::BeginDragDropSource())
             {
                 ImGui::SetDragDropPayload("REAL_TEXTURE",path.c_str(),path.size()+1);
                 ImGui::TextUnformatted(path.c_str());
