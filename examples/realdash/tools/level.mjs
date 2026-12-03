@@ -7,7 +7,7 @@ function place(name,x,y,options={}) {
     if(texture) components.SpriteRenderer={texturePath:'realdash/'+texture+'.png',size,tint,layer,visible:true,flipX:false,flipY};
     if(box) components.BoxCollider={size:box,offset:[0,0],isTrigger:trigger,enabled:true};
     if(script) components.Script={scriptName:script,enabled:true};
-    if(camera) components.Camera={zoom:1,isPrimary:true};
+    if(camera) components.Camera={zoom:0.78,isPrimary:true};
     if(body) components.Rigidbody={bodyType:'Dynamic',velocity:[0,0],mass:1,gravityScale:1};
     const id=entities.length+1;
     entities.push({id,name,tag,active:true,parent,components});

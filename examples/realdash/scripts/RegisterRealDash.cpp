@@ -7,7 +7,11 @@ namespace real
 {
     namespace
     {
-        constexpr float speed = 180, jumpSpeed = 350, padSpeed = 490;
+        constexpr float speed = 360, gravityScale = 4;
+        // Поправка полунеявного Эйлера: один новый шаг повторяет два прежних.
+        constexpr float launchCorrection = 980.f / 60;
+        constexpr float jumpSpeed = 700 + launchCorrection, padSpeed = 980 + launchCorrection;
+        constexpr float flashDuration = 0.07f;
         constexpr Color cyan{93,247,242,255}, gold{255,204,77,255}, ink{13,13,38,232};
         enum class Phase { Running, Dying, Complete };
 
@@ -51,7 +55,7 @@ namespace real
                 m_ModeHint = 1.65f;
                 m_Gravity = 1;
                 auto& ctx = Context();
-                ctx.SetGravityScale(ctx.Self(),1);
+                ctx.SetGravityScale(ctx.Self(),gravityScale);
                 ctx.SetVelocity(ctx.Self(),{speed,0});
                 if (auto* sprite = ctx.GetComponent<SpriteRendererComponent>(m_Skin))
                 {
@@ -79,6 +83,7 @@ namespace real
             void OnStart() override
             {
                 auto& ctx = Context();
+                ctx.SetGravityScale(ctx.Self(),gravityScale);
                 m_StartX = ctx.WorldPosition(ctx.Self()).value().x;
                 for (auto id : ctx.Objects().GetChildren(ctx.Self()))
                     if (ctx.Find(id)->GetTag() == "DashSkin") m_Skin = id;
@@ -109,14 +114,14 @@ namespace real
                 auto origin = ctx.WorldPosition(id).value();
                 if (!ctx.Move(id,{0,dy})) return;
                 m_Gravity = -m_Gravity;
-                ctx.SetGravityScale(id,float(m_Gravity));
+                ctx.SetGravityScale(id,m_Gravity*gravityScale);
                 ctx.SetVelocity(id,{speed,0});
                 if (auto* sprite = ctx.GetComponent<SpriteRendererComponent>(m_Skin)) sprite->flipY = m_Gravity < 0;
                 if (auto* beam = ctx.GetComponent<SpriteRendererComponent>(m_Beam))
                 {
                     ctx.SetWorldPosition(m_Beam,{origin.x,origin.y + dy/2});
                     beam->size = {22,hit->distance};
-                    m_Flash = 0.14f;
+                    m_Flash = flashDuration;
                     beam->visible = true;
                     beam->tint = WHITE;
                 }
@@ -136,7 +141,7 @@ namespace real
                 if (m_Phase == Phase::Dying)
                 {
                     m_DeathTime += dt;
-                    if (m_DeathTime >= 0.22f) ctx.RestartScene();
+                    if (m_DeathTime >= 0.11f) ctx.RestartScene();
                     return;
                 }
                 m_ModeHint = std::max(0.f,m_ModeHint-dt);
@@ -146,7 +151,7 @@ namespace real
                     if (auto* beam = ctx.GetComponent<SpriteRendererComponent>(m_Beam))
                     {
                         beam->visible = m_Flash > 0;
-                        beam->tint.a = static_cast<unsigned char>(255*m_Flash/0.14f);
+                        beam->tint.a = static_cast<unsigned char>(255*m_Flash/flashDuration);
                     }
                 }
                 auto velocity = ctx.GetVelocity(id);
@@ -162,7 +167,7 @@ namespace real
                 if (!m_Spider)
                 {
                     if (auto* t = ctx.GetComponent<TransformComponent>(m_Skin))
-                        t->rotation = grounded ? 0.f : std::fmod(t->rotation+500*dt,360.f);
+                        t->rotation = grounded ? 0.f : std::fmod(t->rotation+1000*dt,360.f);
                 }
                 else if (grounded && action) Teleport();
             }

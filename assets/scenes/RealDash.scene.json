@@ -103,7 +103,7 @@
           ]
         },
         "Camera": {
-          "zoom": 1.0,
+          "zoom": 0.78,
           "isPrimary": true
         },
         "Script": {
