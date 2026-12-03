@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "lastEntityId": 10,
+  "entities": [
+    {
+      "id": 1,
+      "name": "Player",
+      "tag": "Player",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            0,
+            74
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            18,
+            28
+          ],
+          "tint": [
+            82,
+            163,
+            223,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            18,
+            28
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "PlayerController",
+          "enabled": true
+        },
+        "Rigidbody": {
+          "bodyType": "Dynamic",
+          "velocity": [
+            0,
+            0
+          ],
+          "mass": 1,
+          "gravityScale": 1
+        }
+      }
+    },
+    {
+      "id": 2,
+      "name": "Follow Camera",
+      "tag": "",
+      "active": true,
+      "parent": 1,
+      "components": {
+        "Transform": {
+          "position": [
+            72,
+            -15
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "Camera": {
+          "zoom": 1,
+          "isPrimary": true
+        }
+      }
+    },
+    {
+      "id": 3,
+      "name": "Floor",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            240,
+            108
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            760,
+            16
+          ],
+          "tint": [
+            88,
+            100,
+            115,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            760,
+            16
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 4,
+      "name": "Low Step",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            98,
+            76
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            60,
+            10
+          ],
+          "tint": [
+            126,
+            145,
+            155,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            60,
+            10
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 5,
+      "name": "Upper Platform",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            184,
+            48
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            60,
+            10
+          ],
+          "tint": [
+            126,
+            145,
+            155,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            60,
+            10
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 6,
+      "name": "Patrol Platform",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            330,
+            38
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            110,
+            10
+          ],
+          "tint": [
+            126,
+            145,
+            155,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            110,
+            10
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 7,
+      "name": "Patroller",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            330,
+            24
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            18,
+            18
+          ],
+          "tint": [
+            195,
+            110,
+            181,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            18,
+            18
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": false,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "EnemyPatrol",
+          "enabled": true
+        },
+        "Rigidbody": {
+          "bodyType": "Kinematic",
+          "velocity": [
+            0,
+            0
+          ],
+          "mass": 1,
+          "gravityScale": 1
+        }
+      }
+    },
+    {
+      "id": 8,
+      "name": "Token",
+      "tag": "Collectible",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            98,
+            55
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            12,
+            12
+          ],
+          "tint": [
+            240,
+            199,
+            82,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            12,
+            12
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "Collectible",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 9,
+      "name": "Hazard",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            450,
+            96
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            24,
+            8
+          ],
+          "tint": [
+            228,
+            92,
+            65,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            24,
+            8
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "DamageZone",
+          "enabled": true
+        }
+      }
+    },
+    {
+      "id": 10,
+      "name": "Exit",
+      "tag": "",
+      "active": true,
+      "parent": null,
+      "components": {
+        "Transform": {
+          "position": [
+            536,
+            78
+          ],
+          "rotation": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        "SpriteRenderer": {
+          "texturePath": "",
+          "size": [
+            16,
+            44
+          ],
+          "tint": [
+            85,
+            192,
+            136,
+            255
+          ],
+          "layer": 0,
+          "visible": true,
+          "flipX": false,
+          "flipY": false
+        },
+        "BoxCollider": {
+          "size": [
+            16,
+            44
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "isTrigger": true,
+          "enabled": true
+        },
+        "Script": {
+          "scriptName": "LevelExit",
+          "enabled": true
+        }
+      }
+    }
+  ]
+}

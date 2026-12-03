@@ -84,7 +84,7 @@ add_executable(RealEngine
     src/editor/panels/ConsolePanel.cpp
 )
 
-add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp src/scene/SceneSession.cpp
+add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp
     src/scene/Geometry2D.cpp src/physics/PhysicsSystem.cpp)
 target_include_directories(engine_scene PUBLIC src)
 target_link_libraries(engine_scene PUBLIC raylib)
@@ -95,7 +95,18 @@ add_library(engine_graphics STATIC
 target_link_libraries(engine_graphics PUBLIC engine_scene)
 add_library(engine_serialization STATIC src/serialization/SceneSerializer.cpp)
 target_link_libraries(engine_serialization PUBLIC engine_scene PRIVATE nlohmann_json::nlohmann_json)
-target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics engine_serialization)
+add_library(engine_runtime STATIC
+    src/scene/SceneSession.cpp
+    src/scripting/Input.cpp
+    src/scripting/ScriptRegistry.cpp
+    src/scripting/ScriptContext.cpp
+    src/scripting/ScriptSystem.cpp
+)
+target_link_libraries(engine_runtime PUBLIC engine_serialization)
+add_library(platformer_scripts STATIC examples/platformer/scripts/RegisterPlatformer.cpp)
+target_include_directories(platformer_scripts PUBLIC examples/platformer/scripts)
+target_link_libraries(platformer_scripts PUBLIC engine_runtime)
+target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics platformer_scripts)
 add_custom_command(TARGET RealEngine POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RealEngine>/licenses"
     COMMAND ${CMAKE_COMMAND} -E copy_if_different "${nlohmann_json_SOURCE_DIR}/LICENSE.MIT"
@@ -105,8 +116,12 @@ add_custom_command(TARGET RealEngine POST_BUILD
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(ScriptTests tests/ScriptTests.cpp)
+    target_link_libraries(ScriptTests PRIVATE platformer_scripts)
+    add_test(NAME ScriptTests COMMAND ScriptTests "${CMAKE_CURRENT_SOURCE_DIR}/assets")
+
     add_executable(PhysicsTests tests/PhysicsTests.cpp)
-    target_link_libraries(PhysicsTests PRIVATE engine_serialization)
+    target_link_libraries(PhysicsTests PRIVATE engine_runtime)
     add_test(NAME PhysicsTests COMMAND PhysicsTests "${CMAKE_CURRENT_SOURCE_DIR}/assets/scenes/PhysicsLab.scene.json")
     add_executable(SceneTests tests/SceneTests.cpp)
     target_link_libraries(SceneTests PRIVATE engine_scene)
@@ -115,6 +130,6 @@ if(BUILD_TESTING)
     target_link_libraries(GraphicsTests PRIVATE engine_graphics)
     add_test(NAME GraphicsTests COMMAND GraphicsTests)
     add_executable(SerializationTests tests/SerializationTests.cpp)
-    target_link_libraries(SerializationTests PRIVATE engine_serialization nlohmann_json::nlohmann_json)
+    target_link_libraries(SerializationTests PRIVATE engine_runtime nlohmann_json::nlohmann_json)
     add_test(NAME SerializationTests COMMAND SerializationTests)
 endif()

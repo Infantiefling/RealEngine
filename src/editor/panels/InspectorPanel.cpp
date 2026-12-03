@@ -156,18 +156,27 @@ namespace real
         return changed;
     }
 
-    static bool DrawFields(ScriptComponent& value)
+    static bool DrawFields(ScriptComponent& value, const ScriptRegistry& registry)
     {
         bool changed = false;
         Field("Script Name");
-        changed |= ImGui::InputText("##Script Name", &value.scriptName);
+        const char* preview = value.scriptName.empty() ? "None" : value.scriptName.c_str();
+        if (ImGui::BeginCombo("##Script Name", preview))
+        {
+            if (ImGui::Selectable("None", value.scriptName.empty())) { value.scriptName.clear(); changed = true; }
+            for (const auto& name : registry.Names())
+                if (ImGui::Selectable(name.c_str(), name == value.scriptName)) { value.scriptName = name; changed = true; }
+            ImGui::EndCombo();
+        }
+        if (!value.scriptName.empty() && !registry.Contains(value.scriptName))
+            ImGui::TextWrapped("Unregistered script: %s", value.scriptName.c_str());
         Field("Enabled");
         changed |= ImGui::Checkbox("##Enabled", &value.enabled);
         return changed;
     }
 
-    template<class T>
-    static void DrawComponent(Scene& scene, Entity& entity, const char* label, bool& dirty)
+    template<class T, class... Args>
+    static void DrawComponent(Scene& scene, Entity& entity, const char* label, bool& dirty, const Args&... args)
     {
         ImGui::PushID(label);
         if (!entity.HasComponent<T>())
@@ -199,7 +208,7 @@ namespace real
 
             if (expanded && visible && BeginFields())
             {
-                dirty |= DrawFields(entity.GetComponent<T>());
+                dirty |= DrawFields(entity.GetComponent<T>(), args...);
                 if constexpr (std::is_same_v<T, TransformComponent>)
                 {
                     if (const auto world = scene.GetWorldTransform(entity.GetId()))
@@ -254,7 +263,7 @@ namespace real
         DrawComponent<BoxColliderComponent>(m_Context.GetScene(), *entity, "Box Collider", m_Context.dirty);
         DrawComponent<RigidbodyComponent>(m_Context.GetScene(), *entity, "Rigidbody", m_Context.dirty);
         DrawComponent<CameraComponent>(m_Context.GetScene(), *entity, "Camera", m_Context.dirty);
-        DrawComponent<ScriptComponent>(m_Context.GetScene(), *entity, "Script", m_Context.dirty);
+        DrawComponent<ScriptComponent>(m_Context.GetScene(), *entity, "Script", m_Context.dirty, m_Context.session.GetRegistry());
         ImGui::PopID();
     }
 }

@@ -18,6 +18,7 @@ namespace real
 
     void Editor::Init()
     {
+        m_Context.session.SetAssetRoot(m_Resources.GetRoot());
         ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_DockingEnable;
 #if defined(_WIN32)
         // Пути приходят в UTF-8. Добавляем системные глифы к уже выбранному шрифту.
@@ -55,8 +56,17 @@ namespace real
         }
     }
 
+    const InputFrame& Editor::GetGameInput() const { return m_Context.gameInput; }
+
     void Editor::Render()
     {
+        m_Context.gameInput = {};
+        for (auto& message : m_Context.session.TakeMessages()) m_Context.messages.push_back(std::move(message));
+        if (m_Generation != m_Context.session.GetGeneration())
+        {
+            m_Generation = m_Context.session.GetGeneration();
+            m_Context.selected.reset();
+        }
         const auto* viewport = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(viewport->WorkPos);
         ImGui::SetNextWindowSize(viewport->WorkSize);

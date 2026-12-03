@@ -1,5 +1,5 @@
 #pragma once
-#include "physics/PhysicsSystem.h"
+#include "scripting/ScriptSystem.h"
 
 namespace real
 {
@@ -11,11 +11,24 @@ namespace real
         bool IsPlaying() const;
         Scene& GetActiveScene();
         Scene& GetEditScene();
-        void Update(float deltaTime);
+        void Update(float deltaTime, const InputFrame& frame = {});
         PhysicsSystem* GetPhysics();
+        ScriptRegistry& GetRegistry();
+        void SetAssetRoot(std::filesystem::path root);
+        std::vector<std::string> TakeMessages();
+        unsigned long long GetGeneration() const;
     private:
+        void BeginRuntime();
+        void ApplyRequest(const std::filesystem::path& path);
         Scene m_Edit;
+        ScriptRegistry m_Registry;
+        Input m_Input;
+        std::vector<std::string> m_Messages;
+        std::filesystem::path m_AssetRoot;
+        unsigned long long m_Generation = 0;
+        std::optional<Scene> m_LoadedLevel;
         std::optional<Scene> m_Runtime;
         std::optional<PhysicsSystem> m_Physics;
+        std::optional<ScriptSystem> m_Scripts;
     };
 }

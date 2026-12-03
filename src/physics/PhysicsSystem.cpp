@@ -154,14 +154,19 @@ namespace real
         return rb && rb->bodyType==BodyType::Dynamic && rb->isGrounded;
     }
 
-    void PhysicsSystem::Update(double deltaTime)
+    void PhysicsSystem::Update(double deltaTime, const std::function<void(float)>& beforeStep,
+        const std::function<void(std::span<const PhysicsEvent>)>& afterStep)
     {
         m_Events.clear();
         if (!std::isfinite(deltaTime) || deltaTime<=0) return;
         m_Accumulator += std::min(deltaTime,maxSteps*fixedStep);
         while (m_Accumulator+1e-12 >= fixedStep)
         {
-            Step(static_cast<float>(fixedStep));
+            const float dt = static_cast<float>(fixedStep);
+            if (beforeStep) beforeStep(dt);
+            const auto firstEvent = m_Events.size();
+            Step(dt);
+            if (afterStep) afterStep(std::span<const PhysicsEvent>(m_Events).subspan(firstEvent));
             m_Accumulator = std::max(0.0,m_Accumulator-fixedStep);
         }
     }

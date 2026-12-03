@@ -1,6 +1,8 @@
 #pragma once
 #include "scene/Scene.h"
 #include <map>
+#include <functional>
+#include <span>
 
 namespace real
 {
@@ -22,7 +24,8 @@ namespace real
         explicit PhysicsSystem(Scene& runtime);
         PhysicsSystem(const PhysicsSystem&) = delete;
         PhysicsSystem& operator=(const PhysicsSystem&) = delete;
-        void Update(double deltaTime);
+        void Update(double deltaTime, const std::function<void(float)>& beforeStep = {},
+            const std::function<void(std::span<const PhysicsEvent>)>& afterStep = {});
         bool SetGravity(Vector2 gravity);
         Vector2 GetGravity() const;
         bool SetVelocity(EntityId id, Vector2 velocity);

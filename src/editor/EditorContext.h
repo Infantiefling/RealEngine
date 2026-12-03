@@ -11,6 +11,7 @@ namespace real
         bool dirty = false;
         std::filesystem::path openRequest;
         std::vector<std::string> messages;
+        InputFrame gameInput;
 
         Scene& GetScene() const { return session.GetActiveScene(); }
     };

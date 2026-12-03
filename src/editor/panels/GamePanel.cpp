@@ -48,6 +48,15 @@ namespace real
         EndMode2D();
         rlColorMask(true,true,true,true);
         EndTextureMode();
+        const auto origin = ImGui::GetCursorScreenPos();
+        const auto mouse = ImGui::GetMousePos();
+        if (m_Context.session.IsPlaying())
+        {
+            bool focused = ::IsWindowFocused() && ImGui::IsWindowFocused() && !ImGui::GetIO().WantTextInput
+                && !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
+            bool inside = ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(origin, {origin.x + width, origin.y + height});
+            m_Context.gameInput = InputFrame::Capture(focused, inside, {mouse.x - origin.x, mouse.y - origin.y});
+        }
         rlImGuiImageRect(&m_Target.texture,width,height,{0,-float(height),float(width),-float(height)});
     }
 

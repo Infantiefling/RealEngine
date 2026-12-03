@@ -10,6 +10,7 @@ namespace real
         Engine() = default;
         ~Engine() = default;
 
+        ScriptRegistry& GetRegistry();
         void Run();
 
     private:

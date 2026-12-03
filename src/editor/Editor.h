@@ -16,6 +16,8 @@ namespace real
         bool ShouldClose() const;
         void Init();
         void Render();
+        const InputFrame& GetGameInput() const;
+
         void Shutdown();
 
     private:
@@ -36,6 +38,7 @@ namespace real
         bool m_CloseRequested = false;
         bool m_ShouldClose = false;
         bool m_CheckGameDock = true;
+        unsigned long long m_Generation = 0;
         void ResetInteraction();
         void BeginAction(Action action);
         void FinishAction();

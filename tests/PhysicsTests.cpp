@@ -213,7 +213,8 @@ namespace
         auto start=Position(edit,moving);
         session.Start();
         bool entered=false, exited=false;
-        for (int i=0;i<360;++i)
+        // В сохранённой PhysicsLab Heavy Box падает с y=-2371 при gravityScale=0.1 около 7.1 с.
+        for (int i=0;i<480;++i)
         {
             session.Update(static_cast<float>(dt));
             auto& physics=*session.GetPhysics();

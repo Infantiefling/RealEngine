@@ -4,6 +4,8 @@
 
 namespace real
 {
+    ScriptRegistry& Engine::GetRegistry() { return m_Session.GetRegistry(); }
+
     void Engine::Init()
     {
         SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -17,7 +19,7 @@ namespace real
     }
     void Engine::Update(float deltaTime)
     {
-        if (m_Session.IsPlaying()) m_Session.Update(deltaTime);
+        if (m_Session.IsPlaying()) m_Session.Update(deltaTime, m_Editor.GetGameInput());
     }
     void Engine::Shutdown()
     {
