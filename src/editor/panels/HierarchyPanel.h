@@ -11,6 +11,7 @@ namespace real
 
     protected:
         void DrawContent() override;
+        void ResetInteraction() override;
 
     private:
         EditorContext& m_Context;

@@ -19,6 +19,14 @@ FetchContent_Declare(
     GIT_SUBMODULES ""
 )
 
+# nlohmann/json распространяется по лицензии MIT (LICENSE.MIT в исходниках).
+FetchContent_Declare(nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.12.0
+    GIT_SHALLOW TRUE
+    GIT_SUBMODULES ""
+)
+FetchContent_MakeAvailable(nlohmann_json)
 FetchContent_MakeAvailable(raylib)
 target_compile_definitions(raylib PRIVATE SUPPORT_FILEFORMAT_JPG=1)
 
@@ -66,6 +74,8 @@ add_executable(RealEngine
     src/main.cpp
     src/core/Engine.cpp
     src/editor/Editor.cpp
+    src/editor/EditorFiles.cpp
+    src/editor/panels/GamePanel.cpp
     src/editor/panels/EditorPanel.cpp
     src/editor/panels/HierarchyPanel.cpp
     src/editor/panels/ViewportPanel.cpp
@@ -74,7 +84,8 @@ add_executable(RealEngine
     src/editor/panels/ConsolePanel.cpp
 )
 
-add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp)
+add_library(engine_scene STATIC src/scene/Entity.cpp src/scene/Scene.cpp src/scene/SceneSession.cpp
+    src/scene/Geometry2D.cpp src/physics/PhysicsSystem.cpp)
 target_include_directories(engine_scene PUBLIC src)
 target_link_libraries(engine_scene PUBLIC raylib)
 add_library(engine_graphics STATIC
@@ -82,14 +93,28 @@ add_library(engine_graphics STATIC
     src/graphics/ResourceManager.cpp
 )
 target_link_libraries(engine_graphics PUBLIC engine_scene)
-target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics)
+add_library(engine_serialization STATIC src/serialization/SceneSerializer.cpp)
+target_link_libraries(engine_serialization PUBLIC engine_scene PRIVATE nlohmann_json::nlohmann_json)
+target_link_libraries(RealEngine PRIVATE engine_gui engine_graphics engine_serialization)
+add_custom_command(TARGET RealEngine POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RealEngine>/licenses"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different "${nlohmann_json_SOURCE_DIR}/LICENSE.MIT"
+            "$<TARGET_FILE_DIR:RealEngine>/licenses/nlohmann-json.txt"
+    VERBATIM
+)
 
 include(CTest)
 if(BUILD_TESTING)
+    add_executable(PhysicsTests tests/PhysicsTests.cpp)
+    target_link_libraries(PhysicsTests PRIVATE engine_serialization)
+    add_test(NAME PhysicsTests COMMAND PhysicsTests "${CMAKE_CURRENT_SOURCE_DIR}/assets/scenes/PhysicsLab.scene.json")
     add_executable(SceneTests tests/SceneTests.cpp)
     target_link_libraries(SceneTests PRIVATE engine_scene)
     add_test(NAME SceneTests COMMAND SceneTests)
     add_executable(GraphicsTests tests/GraphicsTests.cpp)
     target_link_libraries(GraphicsTests PRIVATE engine_graphics)
     add_test(NAME GraphicsTests COMMAND GraphicsTests)
+    add_executable(SerializationTests tests/SerializationTests.cpp)
+    target_link_libraries(SerializationTests PRIVATE engine_serialization nlohmann_json::nlohmann_json)
+    add_test(NAME SerializationTests COMMAND SerializationTests)
 endif()

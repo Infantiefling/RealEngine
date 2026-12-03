@@ -7,13 +7,7 @@
 
 namespace real::Renderer2D
 {
-    Quad TransformBox(Matrix world, Vector2 size, Vector2 offset)
-    {
-        const auto half = Vector2Scale(size, 0.5f);
-        Quad corners{{{-half.x,-half.y},{-half.x,half.y},{half.x,half.y},{half.x,-half.y}}};
-        for (auto& corner : corners) corner = Vector2Transform(Vector2Add(corner, offset), world);
-        return corners;
-    }
+
 
     std::vector<SceneSprite> Collect(const Scene& scene)
     {
@@ -49,16 +43,7 @@ namespace real::Renderer2D
         return {};
     }
 
-    std::optional<Vector2> ToParentSpace(const Scene& scene, EntityId id, Vector2 worldPoint)
-    {
-        if (!scene.FindEntity(id)) return {};
-        auto parent = scene.GetParent(id);
-        if (!parent) return worldPoint;
-        auto m = *scene.GetWorldTransform(*parent);
-        float determinant = m.m0*m.m5 - m.m4*m.m1;
-        if (!std::isfinite(determinant) || std::abs(determinant) < 1e-8f) return {};
-        return Vector2Transform(worldPoint, MatrixInvert(m));
-    }
+
 
     void Draw(const Scene& scene, const std::vector<SceneSprite>& sprites, ResourceManager& resources)
     {

@@ -10,7 +10,8 @@ class EditorPanel {
 
         virtual void Shutdown();
         virtual void Init();
-        void Render();
+        virtual void ResetInteraction();
+        void Render(bool readOnly = false);
 
         explicit EditorPanel(const std::string& name);
         virtual ~EditorPanel() = default;

@@ -22,6 +22,22 @@ namespace real
         return m_Entities.try_emplace(id, id, std::move(name)).first->second;
     }
 
+    void Scene::Swap(Scene& other) noexcept
+    {
+        m_Entities.swap(other.m_Entities);
+        std::swap(m_LastId,other.m_LastId);
+    }
+
+    EntityId Scene::GetLastId() const { return m_LastId; }
+
+    Entity& Scene::RestoreEntity(EntityId id, std::string name)
+    {
+        auto [it, inserted] = m_Entities.try_emplace(id, id, std::move(name));
+        if (!inserted || !id) throw std::invalid_argument("Invalid or duplicate entity ID");
+        m_LastId = std::max(m_LastId, id);
+        return it->second;
+    }
+
     Entity* Scene::FindEntity(EntityId id)
     {
         auto it = m_Entities.find(id);

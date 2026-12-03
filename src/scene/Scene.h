@@ -19,6 +19,8 @@ namespace real
         std::vector<EntityId> FindByTag(const std::string& tag) const;
         std::vector<EntityId> GetEntities() const;
         void Clear();
+        EntityId GetLastId() const;
+        void Swap(Scene& other) noexcept;
 
         // Смена родителя сохраняет локальное преобразование.
         bool SetParent(EntityId child, EntityId parent);
@@ -30,6 +32,9 @@ namespace real
         std::optional<Matrix> GetWorldTransform(EntityId id) const;
 
     private:
+        friend class SceneSerializer;
+        // Вызывается только при восстановлении новой временной сцены.
+        Entity& RestoreEntity(EntityId id, std::string name);
         std::unordered_map<EntityId, Entity> m_Entities;
         EntityId m_LastId = 0;
     };

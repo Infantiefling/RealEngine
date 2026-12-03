@@ -17,6 +17,7 @@ namespace real
     }
     void Engine::Update(float deltaTime)
     {
+        if (m_Session.IsPlaying()) m_Session.Update(deltaTime);
     }
     void Engine::Shutdown()
     {
@@ -42,8 +43,9 @@ namespace real
     {
         Init();
 
-        while (!WindowShouldClose())
+        while (!m_Editor.ShouldClose())
         {
+            if (WindowShouldClose()) m_Editor.RequestClose();
             float deltaTime = GetFrameTime();
 
             Update(deltaTime);

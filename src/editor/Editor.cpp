@@ -1,6 +1,7 @@
 #include "Editor.h"
 
 #include "panels/ConsolePanel.h"
+#include "panels/GamePanel.h"
 #include "panels/HierarchyPanel.h"
 #include "panels/InspectorPanel.h"
 #include "panels/ProjectPanel.h"
@@ -12,7 +13,7 @@
 
 namespace real
 {
-    Editor::Editor(Scene& scene) : m_Context{scene, std::nullopt},
+    Editor::Editor(SceneSession& session) : m_Context{session},
         m_Resources(ResourceManager::FindAssetRoot()) {}
 
     void Editor::Init()
@@ -45,8 +46,9 @@ namespace real
         m_Panels.emplace_back(std::make_unique<HierarchyPanel>(m_Context));
         m_Panels.emplace_back(std::make_unique<ViewportPanel>(m_Context, m_Resources));
         m_Panels.emplace_back(std::make_unique<InspectorPanel>(m_Context));
-        m_Panels.emplace_back(std::make_unique<ProjectPanel>(m_Resources));
-        m_Panels.emplace_back(std::make_unique<ConsolePanel>());
+        m_Panels.emplace_back(std::make_unique<ProjectPanel>(m_Resources,m_Context));
+        m_Panels.emplace_back(std::make_unique<ConsolePanel>(m_Context));
+        m_Panels.emplace_back(std::make_unique<GamePanel>(m_Context,m_Resources));
         for (const auto& panel : m_Panels)
         {
             panel->Init();
@@ -71,7 +73,24 @@ namespace real
         ImGui::Begin("RealEngine Workspace", nullptr, hostFlags);
         ImGui::PopStyleVar(3);
 
+        if (m_CloseRequested)
+        {
+            m_CloseRequested = false;
+            if (ImGui::GetCurrentContext()->OpenPopupStack.Size > 0)
+            {
+                ImGui::ClosePopupToLevel(0,false);
+                ResetInteraction();
+            }
+            BeginAction(Action::Close);
+        }
+        else if (!m_Context.openRequest.empty())
+        {
+            m_OpenPath.swap(m_Context.openRequest);
+            m_Context.openRequest.clear();
+            BeginAction(Action::Open);
+        }
         DrawMenuBar();
+        DrawFileDialog();
         DrawToolbar();
 
         const auto dockspaceId = ImGui::GetID("EditorDockSpace");
@@ -82,12 +101,24 @@ namespace real
             BuildDefaultLayout(dockspaceId, dockspaceSize.x, dockspaceSize.y);
             m_ResetLayout = false;
         }
+        if (m_CheckGameDock)
+        {
+            if (!ImGui::FindWindowSettingsByID(ImHashStr("Game")))
+            {
+                auto* node = ImGui::DockBuilderGetCentralNode(dockspaceId);
+                if (auto* view = ImGui::FindWindowSettingsByID(ImHashStr("Viewport")); view && view->DockId)
+                    node = ImGui::DockBuilderGetNode(view->DockId);
+                if (node) ImGui::DockBuilderDockWindow("Game",node->ID);
+            }
+            m_CheckGameDock = false;
+        }
         ImGui::DockSpace(dockspaceId);
         ImGui::End();
 
         for (const auto& panel : m_Panels)
         {
-            panel->Render();
+            const auto& name = panel->GetName();
+            panel->Render(m_Context.session.IsPlaying() && (name=="Inspector" || name=="Viewport"));
         }
     }
 
@@ -99,7 +130,7 @@ namespace real
         }
         m_Panels.clear();
         m_Resources.Clear();
-        m_IsPlaying = false;
+        m_Context.session.Stop();
     }
 
     void Editor::DrawMenuBar()
@@ -109,17 +140,33 @@ namespace real
             return;
         }
 
-        if (ImGui::BeginMenu("File"))
+        bool fileEnabled = !m_Context.session.IsPlaying() && m_Dialog == Dialog::None;
+        if (fileEnabled && !ImGui::IsPopupOpen(nullptr,ImGuiPopupFlags_AnyPopup))
         {
-            ImGui::MenuItem("New Scene", nullptr, false, false);
-            ImGui::MenuItem("Open Scene", nullptr, false, false);
-            ImGui::MenuItem("Save Scene", nullptr, false, false);
+            if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_N,ImGuiInputFlags_RouteGlobal)) BeginAction(Action::New);
+            if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_O,ImGuiInputFlags_RouteGlobal)) OpenPicker();
+            if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiKey_S,ImGuiInputFlags_RouteGlobal)) BeginSave(false);
+            if (ImGui::Shortcut(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S,ImGuiInputFlags_RouteGlobal)) BeginSave(true);
+        }
+        if (ImGui::BeginMenu("File", fileEnabled))
+        {
+            if (ImGui::MenuItem("New Scene","Ctrl+N")) BeginAction(Action::New);
+            if (ImGui::MenuItem("Open Scene","Ctrl+O")) OpenPicker();
+            if (ImGui::MenuItem("Save Scene","Ctrl+S")) BeginSave(false);
+            if (ImGui::MenuItem("Save Scene As","Ctrl+Shift+S")) BeginSave(true);
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu("Edit"))
         {
             ImGui::MenuItem("Undo", nullptr, false, false);
             ImGui::MenuItem("Redo", nullptr, false, false);
+            if (auto* physics = m_Context.session.GetPhysics())
+            {
+                auto gravity = physics->GetGravity();
+                float axes[]{gravity.x,gravity.y};
+                if (ImGui::DragFloat2("Runtime gravity",axes,1.0f))
+                    physics->SetGravity({axes[0],axes[1]});
+            }
             ImGui::EndMenu();
         }
         if (ImGui::BeginMenu("View"))
@@ -137,6 +184,9 @@ namespace real
             ImGui::EndMenu();
         }
 
+        auto title = m_Path.filename().u8string();
+        ImGui::TextDisabled("%s%s", title.empty() ? "Untitled" : std::string(title.begin(),title.end()).c_str(),
+            m_Context.dirty ? " *" : "");
         ImGui::EndMenuBar();
     }
 
@@ -150,18 +200,22 @@ namespace real
             ImGui::SetCursorPosX(ImGui::GetCursorPosX() + offset);
         }
 
-        ImGui::BeginDisabled(m_IsPlaying);
+        ImGui::BeginDisabled(m_Context.session.IsPlaying());
         if (ImGui::Button("Play", ImVec2(buttonWidth, 0.0f)))
         {
-            m_IsPlaying = true;
+            m_Context.session.Start();
+            ResetInteraction();
+            ImGui::SetWindowFocus("Game");
         }
         ImGui::EndDisabled();
 
         ImGui::SameLine();
-        ImGui::BeginDisabled(!m_IsPlaying);
+        ImGui::BeginDisabled(!m_Context.session.IsPlaying());
         if (ImGui::Button("Stop", ImVec2(buttonWidth, 0.0f)))
         {
-            m_IsPlaying = false;
+            m_Context.session.Stop();
+            ResetInteraction();
+            ImGui::SetWindowFocus("Viewport");
         }
         ImGui::EndDisabled();
         ImGui::Separator();
@@ -183,6 +237,7 @@ namespace real
 
         ImGui::DockBuilderDockWindow("Hierarchy", leftId);
         ImGui::DockBuilderDockWindow("Viewport", centerId);
+        ImGui::DockBuilderDockWindow("Game", centerId);
         ImGui::DockBuilderDockWindow("Inspector", rightId);
         ImGui::DockBuilderDockWindow("Project", bottomId);
         ImGui::DockBuilderDockWindow("Console", bottomId);

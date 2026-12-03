@@ -11,7 +11,9 @@ namespace real
     class Editor
     {
     public:
-        explicit Editor(Scene& scene);
+        explicit Editor(SceneSession& session);
+        void RequestClose();
+        bool ShouldClose() const;
         void Init();
         void Render();
         void Shutdown();
@@ -25,7 +27,23 @@ namespace real
         void DrawToolbar();
         void BuildDefaultLayout(unsigned int dockspaceId, float width, float height);
 
-        bool m_IsPlaying = false;
+        enum class Action { None, New, Open, Close };
+        enum class Dialog { None, Open, SaveAs, Unsaved, Replace, Error };
+        Action m_Pending = Action::None;
+        Dialog m_Dialog = Dialog::None;
+        std::filesystem::path m_Path, m_OpenPath, m_SavePath;
+        std::string m_Filename, m_Error;
+        bool m_CloseRequested = false;
+        bool m_ShouldClose = false;
+        bool m_CheckGameDock = true;
+        void ResetInteraction();
+        void BeginAction(Action action);
+        void FinishAction();
+        void BeginSave(bool saveAs);
+        void SaveTo(const std::filesystem::path& path);
+        void FileError(std::string message);
+        void DrawFileDialog();
+        void OpenPicker();
         bool m_ResetLayout = false;
     };
 }

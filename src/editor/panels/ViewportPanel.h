@@ -10,6 +10,7 @@ namespace real
     public:
         ViewportPanel(EditorContext& context, ResourceManager& resources);
         void Shutdown() override;
+        void ResetInteraction() override;
     protected:
         void DrawContent() override;
     private:

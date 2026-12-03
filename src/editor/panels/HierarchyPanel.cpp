@@ -1,11 +1,21 @@
 #include "HierarchyPanel.h"
 #include "imgui.h"
+#include <limits>
 #include "misc/cpp/imgui_stdlib.h"
 
 namespace real
 {
     HierarchyPanel::HierarchyPanel(EditorContext& context)
         : EditorPanel("Hierarchy"), m_Context(context) {}
+
+    void HierarchyPanel::ResetInteraction()
+    {
+        m_RenameTarget.reset();
+        m_DeleteTarget.reset();
+        m_ExpandTarget.reset();
+        m_FocusRename = false;
+        m_NewName.clear();
+    }
 
     void HierarchyPanel::BeginRename(const Entity& entity)
     {
@@ -17,7 +27,7 @@ namespace real
 
     void HierarchyPanel::DrawNode(EntityId id)
     {
-        auto& scene = m_Context.scene;
+        auto& scene = m_Context.GetScene();
         auto* entity = scene.FindEntity(id);
         const auto children = scene.GetChildren(id);
         ImGui::PushID(std::to_string(id).c_str());
@@ -39,7 +49,11 @@ namespace real
         }
         const bool open = ImGui::TreeNodeEx("node", flags, "%s", renaming ? "" : entity->GetName().c_str());
 
-        if (renaming)
+        if (m_Context.session.IsPlaying())
+        {
+            if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) m_Context.selected = id;
+        }
+        else if (renaming)
         {
             ImGui::SameLine(0, 0);
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(3, 0));
@@ -53,6 +67,7 @@ namespace real
                 ImGuiInputTextFlags_EnterReturnsTrue | ImGuiInputTextFlags_AutoSelectAll);
             if (submitted)
             {
+                m_Context.dirty |= entity->GetName() != m_NewName;
                 entity->SetName(m_NewName);
                 m_RenameTarget.reset();
             }
@@ -80,21 +95,23 @@ namespace real
             if (ImGui::BeginDragDropTarget())
             {
                 if (const auto* payload = ImGui::AcceptDragDropPayload("REAL_ENTITY"))
-                    if (scene.SetParent(*static_cast<const EntityId*>(payload->Data), id)) m_ExpandTarget = id;
+                    if (scene.SetParent(*static_cast<const EntityId*>(payload->Data), id))
+                    { m_ExpandTarget = id; m_Context.dirty = true; }
                 ImGui::EndDragDropTarget();
             }
             if (ImGui::BeginPopupContextItem("Actions"))
             {
-                if (ImGui::MenuItem("Create Child"))
+                if (ImGui::MenuItem("Create Child",nullptr,false,scene.GetLastId() < std::numeric_limits<EntityId>::max()))
                 {
                     auto child = scene.CreateEntity().GetId();
                     scene.SetParent(child, id);
+                    m_Context.dirty = true;
                     m_ExpandTarget = id;
                     m_Context.selected = child;
                 }
                 if (ImGui::MenuItem("Rename")) BeginRename(*entity);
                 if (ImGui::MenuItem("Remove Parent", nullptr, false, scene.GetParent(id).has_value()))
-                    scene.RemoveParent(id);
+                    m_Context.dirty |= scene.RemoveParent(id);
                 if (ImGui::MenuItem("Delete")) m_DeleteTarget = id;
                 ImGui::EndPopup();
             }
@@ -109,9 +126,19 @@ namespace real
 
     void HierarchyPanel::DrawContent()
     {
-        auto& scene = m_Context.scene;
+        auto& scene = m_Context.GetScene();
+        if (m_Context.session.IsPlaying())
+        {
+            for (auto id : scene.GetRootEntities()) DrawNode(id);
+            return;
+        }
+        ImGui::BeginDisabled(scene.GetLastId() == std::numeric_limits<EntityId>::max());
         if (ImGui::Button("Create Empty Entity"))
+        {
             m_Context.selected = scene.CreateEntity().GetId();
+            m_Context.dirty = true;
+        }
+        ImGui::EndDisabled();
         if (m_RenameTarget && (!scene.FindEntity(*m_RenameTarget) ||
             !ImGui::IsWindowFocused() || m_Context.selected != m_RenameTarget))
         {
@@ -135,17 +162,20 @@ namespace real
         if (ImGui::BeginDragDropTarget())
         {
             if (const auto* payload = ImGui::AcceptDragDropPayload("REAL_ENTITY"))
-                scene.RemoveParent(*static_cast<const EntityId*>(payload->Data));
+            {
+                auto child = *static_cast<const EntityId*>(payload->Data);
+                if (scene.GetParent(child)) m_Context.dirty |= scene.RemoveParent(child);
+            }
             ImGui::EndDragDropTarget();
         }
         for (auto id : scene.GetRootEntities()) DrawNode(id);
         if (m_DeleteTarget && !ImGui::IsPopupOpen("Delete Entity")) ImGui::OpenPopup("Delete Entity");
-        if (ImGui::BeginPopupModal("Delete Entity", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+        if (m_DeleteTarget && ImGui::BeginPopupModal("Delete Entity", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
         {
             ImGui::TextUnformatted("Delete this entity and all its children?");
             if (ImGui::Button("Delete"))
             {
-                scene.DestroyEntity(*m_DeleteTarget);
+                m_Context.dirty |= scene.DestroyEntity(*m_DeleteTarget);
                 if (m_Context.selected && !scene.FindEntity(*m_Context.selected)) m_Context.selected.reset();
                 m_DeleteTarget.reset();
                 ImGui::CloseCurrentPopup();

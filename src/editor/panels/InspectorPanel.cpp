@@ -1,4 +1,6 @@
 #include "InspectorPanel.h"
+#include <algorithm>
+#include <limits>
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "misc/cpp/imgui_stdlib.h"
@@ -31,8 +33,9 @@ namespace real
         ImGui::SetNextItemWidth(-1);
     }
 
-    static void DrawVector(const char* label, Vector2& vector)
+    static bool DrawVector(const char* label, Vector2& vector)
     {
+        bool changed = false;
         Field(label);
         ImGui::PushID(label);
         const float gap = ImGui::GetStyle().ItemInnerSpacing.x;
@@ -43,38 +46,47 @@ namespace real
         ImGui::SameLine(0, gap);
         bool twoRows = width < ImGui::CalcTextSize("-1.23456e+38").x + ImGui::GetStyle().FramePadding.x*2;
         ImGui::SetNextItemWidth(twoRows ? -1.0f : width);
-        ImGui::DragFloat("##X", &vector.x, 0.1f, 0, 0, "%.6g");
+        changed |= ImGui::DragFloat("##X", &vector.x, 0.1f, 0, 0, "%.6g");
         if (!twoRows) ImGui::SameLine(0, gap);
         ImGui::TextUnformatted("Y");
         ImGui::SameLine(0, gap);
         ImGui::SetNextItemWidth(-1);
-        ImGui::DragFloat("##Y", &vector.y, 0.1f, 0, 0, "%.6g");
+        changed |= ImGui::DragFloat("##Y", &vector.y, 0.1f, 0, 0, "%.6g");
         ImGui::PopID();
+        return changed;
     }
 
-    static void DrawFields(TransformComponent& value)
+    static bool DrawFields(TransformComponent& value)
     {
-        DrawVector("Local Position", value.position);
+        bool changed = false;
+        changed |= DrawVector("Local Position", value.position);
         Field("Rotation (degrees)");
-        ImGui::DragFloat("##Rotation (degrees)", &value.rotation);
-        DrawVector("Scale", value.scale);
+        changed |= ImGui::DragFloat("##Rotation (degrees)", &value.rotation);
+        changed |= DrawVector("Scale", value.scale);
+        return changed;
     }
 
-    static void DrawFields(SpriteRendererComponent& value)
+    static bool DrawFields(SpriteRendererComponent& value)
     {
+        bool changed = false;
         Field("Texture Path");
-        ImGui::InputText("##Texture Path", &value.texturePath);
+        changed |= ImGui::InputText("##Texture Path", &value.texturePath);
         if (ImGui::BeginDragDropTarget())
         {
             if (auto* payload = ImGui::AcceptDragDropPayload("REAL_TEXTURE"))
+            {
                 value.texturePath = static_cast<const char*>(payload->Data);
+                changed = true;
+            }
             ImGui::EndDragDropTarget();
         }
-        DrawVector("Size", value.size);
+        changed |= DrawVector("Size", value.size);
         auto color = ColorNormalize(value.tint);
         float rgb[]{color.x, color.y, color.z};
         Field("Tint");
-        if (ImGui::ColorEdit3("##Tint", rgb, ImGuiColorEditFlags_NoInputs))
+        bool tintChanged = ImGui::ColorEdit3("##Tint", rgb, ImGuiColorEditFlags_NoInputs);
+        changed |= tintChanged;
+        if (tintChanged)
         {
             auto tint = ColorFromNormalized({rgb[0],rgb[1],rgb[2],1});
             tint.a = value.tint.a;
@@ -82,67 +94,85 @@ namespace real
         }
         Field("Opacity");
         float opacity = value.tint.a * (100.0f/255.0f);
-        if (ImGui::SliderFloat("##Opacity",&opacity,0,100,"%.0f%%",ImGuiSliderFlags_AlwaysClamp))
+        bool opacityChanged = ImGui::SliderFloat("##Opacity",&opacity,0,100,"%.0f%%",ImGuiSliderFlags_AlwaysClamp);
+        changed |= opacityChanged;
+        if (opacityChanged)
             value.tint.a = static_cast<unsigned char>(opacity * 2.55f + 0.5f);
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("Fill opacity, or a multiplier for the texture's own alpha.");
         Field("Layer");
-        ImGui::InputInt("##Layer", &value.layer, 0, 0);
+        changed |= ImGui::InputInt("##Layer", &value.layer, 0, 0);
         Field("Visible");
-        ImGui::Checkbox("##Visible", &value.visible);
+        changed |= ImGui::Checkbox("##Visible", &value.visible);
         Field("Flip X");
-        ImGui::Checkbox("##Flip X", &value.flipX);
+        changed |= ImGui::Checkbox("##Flip X", &value.flipX);
         Field("Flip Y");
-        ImGui::Checkbox("##Flip Y", &value.flipY);
+        changed |= ImGui::Checkbox("##Flip Y", &value.flipY);
+        return changed;
     }
 
-    static void DrawFields(BoxColliderComponent& value)
+    static bool DrawFields(BoxColliderComponent& value)
     {
-        DrawVector("Size", value.size);
-        DrawVector("Offset", value.offset);
+        bool changed = false;
+        if (DrawVector("Size", value.size))
+        {
+            value.size.x = std::max(0.001f,value.size.x);
+            value.size.y = std::max(0.001f,value.size.y);
+            changed = true;
+        }
+        changed |= DrawVector("Offset", value.offset);
         Field("Trigger");
-        ImGui::Checkbox("##Trigger", &value.isTrigger);
+        changed |= ImGui::Checkbox("##Trigger", &value.isTrigger);
         Field("Enabled");
-        ImGui::Checkbox("##Enabled", &value.enabled);
+        changed |= ImGui::Checkbox("##Enabled", &value.enabled);
+        return changed;
     }
 
-    static void DrawFields(RigidbodyComponent& value)
+    static bool DrawFields(RigidbodyComponent& value)
     {
+        bool changed = false;
         int type = static_cast<int>(value.bodyType);
         const char* names[]{"Static", "Dynamic", "Kinematic"};
         Field("Body Type");
-        if (ImGui::Combo("##Body Type", &type, names, 3)) value.bodyType = static_cast<BodyType>(type);
+        bool typeChanged = ImGui::Combo("##Body Type", &type, names, 3);
+        changed |= typeChanged;
+        if (typeChanged) value.bodyType = static_cast<BodyType>(type);
         ImGui::BeginDisabled(value.bodyType == BodyType::Static);
-        DrawVector("Velocity", value.velocity);
+        changed |= DrawVector("Velocity", value.velocity);
         ImGui::EndDisabled();
         Field("Mass");
-        ImGui::DragFloat("##Mass", &value.mass, 0.1f);
+        changed |= ImGui::DragFloat("##Mass", &value.mass, 0.1f, 0.001f, std::numeric_limits<float>::max(), "%.3f", ImGuiSliderFlags_AlwaysClamp);
         Field("Gravity Scale");
-        ImGui::DragFloat("##Gravity Scale", &value.gravityScale, 0.1f);
+        changed |= ImGui::DragFloat("##Gravity Scale", &value.gravityScale, 0.1f);
+        return changed;
     }
 
-    static void DrawFields(CameraComponent& value)
+    static bool DrawFields(CameraComponent& value)
     {
+        bool changed = false;
         Field("Zoom");
-        ImGui::DragFloat("##Zoom", &value.zoom, 0.01f);
+        changed |= ImGui::DragFloat("##Zoom", &value.zoom, 0.01f);
         Field("Primary");
-        ImGui::Checkbox("##Primary", &value.isPrimary);
+        changed |= ImGui::Checkbox("##Primary", &value.isPrimary);
+        return changed;
     }
 
-    static void DrawFields(ScriptComponent& value)
+    static bool DrawFields(ScriptComponent& value)
     {
+        bool changed = false;
         Field("Script Name");
-        ImGui::InputText("##Script Name", &value.scriptName);
+        changed |= ImGui::InputText("##Script Name", &value.scriptName);
         Field("Enabled");
-        ImGui::Checkbox("##Enabled", &value.enabled);
+        changed |= ImGui::Checkbox("##Enabled", &value.enabled);
+        return changed;
     }
 
     template<class T>
-    static void DrawComponent(Scene& scene, Entity& entity, const char* label)
+    static void DrawComponent(Scene& scene, Entity& entity, const char* label, bool& dirty)
     {
         ImGui::PushID(label);
         if (!entity.HasComponent<T>())
         {
-            if (ImGui::Button((std::string("Add ") + label).c_str())) entity.AddComponent<T>();
+            if (ImGui::Button((std::string("Add ") + label).c_str())) { entity.AddComponent<T>(); dirty = true; }
         }
         else
         {
@@ -164,12 +194,12 @@ namespace real
                 // CollapsingHeader восстанавливает описание заголовка после отрисовки крестика.
                 const auto closeId = ImGui::GetIDWithSeed("#CLOSE", nullptr, ImGui::GetID(label));
                 if (ImGui::GetHoveredID() == closeId) ImGui::SetTooltip("Remove Component");
-                if (!visible) entity.RemoveComponent<T>();
+                if (!visible) { entity.RemoveComponent<T>(); dirty = true; }
             }
 
             if (expanded && visible && BeginFields())
             {
-                DrawFields(entity.GetComponent<T>());
+                dirty |= DrawFields(entity.GetComponent<T>());
                 if constexpr (std::is_same_v<T, TransformComponent>)
                 {
                     if (const auto world = scene.GetWorldTransform(entity.GetId()))
@@ -191,7 +221,7 @@ namespace real
 
     void InspectorPanel::DrawContent()
     {
-        auto* entity = m_Context.selected ? m_Context.scene.FindEntity(*m_Context.selected) : nullptr;
+        auto* entity = m_Context.selected ? m_Context.GetScene().FindEntity(*m_Context.selected) : nullptr;
         if (!entity)
         {
             m_Context.selected.reset();
@@ -199,25 +229,32 @@ namespace real
             return;
         }
         ImGui::PushID(std::to_string(entity->GetId()).c_str());
+        if (m_Context.session.IsPlaying() && entity->HasComponent<RigidbodyComponent>())
+        {
+            auto& body = entity->GetComponent<RigidbodyComponent>();
+            auto velocity = m_Context.session.GetPhysics()->GetVelocity(entity->GetId()).value_or(Vector2{});
+            ImGui::TextWrapped("Velocity: X %.3f  Y %.3f",velocity.x,velocity.y);
+            ImGui::Text("Is Grounded: %s",body.isGrounded ? "Yes" : "No");
+        }
         auto name = entity->GetName();
         auto tag = entity->GetTag();
         bool active = entity->IsActive();
         if (BeginFields())
         {
             Field("Name");
-            if (ImGui::InputText("##Name", &name)) entity->SetName(name);
+            if (ImGui::InputText("##Name", &name)) { entity->SetName(name); m_Context.dirty = true; }
             Field("Tag");
-            if (ImGui::InputText("##Tag", &tag)) entity->SetTag(tag);
+            if (ImGui::InputText("##Tag", &tag)) { entity->SetTag(tag); m_Context.dirty = true; }
             Field("Active");
-            if (ImGui::Checkbox("##Active", &active)) entity->SetActive(active);
+            if (ImGui::Checkbox("##Active", &active)) { entity->SetActive(active); m_Context.dirty = true; }
             ImGui::EndTable();
         }
-        DrawComponent<TransformComponent>(m_Context.scene, *entity, "Transform");
-        DrawComponent<SpriteRendererComponent>(m_Context.scene, *entity, "Sprite Renderer");
-        DrawComponent<BoxColliderComponent>(m_Context.scene, *entity, "Box Collider");
-        DrawComponent<RigidbodyComponent>(m_Context.scene, *entity, "Rigidbody");
-        DrawComponent<CameraComponent>(m_Context.scene, *entity, "Camera");
-        DrawComponent<ScriptComponent>(m_Context.scene, *entity, "Script");
+        DrawComponent<TransformComponent>(m_Context.GetScene(), *entity, "Transform", m_Context.dirty);
+        DrawComponent<SpriteRendererComponent>(m_Context.GetScene(), *entity, "Sprite Renderer", m_Context.dirty);
+        DrawComponent<BoxColliderComponent>(m_Context.GetScene(), *entity, "Box Collider", m_Context.dirty);
+        DrawComponent<RigidbodyComponent>(m_Context.GetScene(), *entity, "Rigidbody", m_Context.dirty);
+        DrawComponent<CameraComponent>(m_Context.GetScene(), *entity, "Camera", m_Context.dirty);
+        DrawComponent<ScriptComponent>(m_Context.GetScene(), *entity, "Script", m_Context.dirty);
         ImGui::PopID();
     }
 }

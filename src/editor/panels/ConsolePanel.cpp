@@ -3,10 +3,11 @@
 
 namespace real
 {
-    ConsolePanel::ConsolePanel() : EditorPanel("Console") {}
+    ConsolePanel::ConsolePanel(const EditorContext& context) : EditorPanel("Console"), m_Context(context) {}
 
     void ConsolePanel::DrawContent()
     {
-        ImGui::TextDisabled("No events to display");
+        if (m_Context.messages.empty()) ImGui::TextDisabled("No events to display");
+        for (const auto& message : m_Context.messages) ImGui::TextWrapped("%s",message.c_str());
     }
 }

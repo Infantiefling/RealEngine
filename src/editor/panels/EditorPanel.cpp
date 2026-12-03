@@ -14,11 +14,15 @@ const std::string& EditorPanel::GetName() const
 void EditorPanel::Shutdown() {}
 void EditorPanel::Init() {}
 
-void EditorPanel::Render()
+void EditorPanel::ResetInteraction() {}
+
+void EditorPanel::Render(bool readOnly)
 {
     if (ImGui::Begin(m_Name.c_str()))
     {
+        ImGui::BeginDisabled(readOnly);
         DrawContent();
+        ImGui::EndDisabled();
     }
     ImGui::End();
 }

@@ -12,7 +12,8 @@ namespace real
         return {bytes.begin(),bytes.end()};
     }
 
-    ProjectPanel::ProjectPanel(ResourceManager& resources) : EditorPanel("Project"), m_Resources(resources) {}
+    ProjectPanel::ProjectPanel(ResourceManager& resources, EditorContext& context)
+        : EditorPanel("Project"), m_Resources(resources), m_Context(context) {}
 
     void ProjectPanel::DrawContent()
     {
@@ -51,7 +52,9 @@ namespace real
         for (auto& name : files)
         {
             auto path = Utf8(m_Folder / name);
-            ImGui::Selectable(Utf8(name).c_str());
+            if (ImGui::Selectable(Utf8(name).c_str(),false,ImGuiSelectableFlags_AllowDoubleClick) &&
+                ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) && path.ends_with(".scene.json") &&
+                !m_Context.session.IsPlaying()) m_Context.openRequest = root / m_Folder / name;
             if (IsFileExtension(path.c_str(),".png;.jpg;.jpeg;.bmp;.tga;.gif;.qoi;.psd;.hdr;.pic;.pnm")
                 && ImGui::BeginDragDropSource())
             {

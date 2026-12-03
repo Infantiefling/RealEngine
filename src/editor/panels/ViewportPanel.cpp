@@ -11,6 +11,8 @@ namespace real
     ViewportPanel::ViewportPanel(EditorContext& context, ResourceManager& resources)
         : EditorPanel("Viewport"), m_Context(context), m_Resources(resources) {}
 
+    void ViewportPanel::ResetInteraction() { m_Drag.reset(); m_MoveHandle = MoveHandle::None; }
+
     void ViewportPanel::Shutdown()
     {
         if (m_Target.id) UnloadRenderTexture(m_Target);
@@ -61,9 +63,9 @@ namespace real
         ImGui::InvisibleButton("##Canvas", ImVec2(float(width),float(height)),
             ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle);
         auto cursor = ImGui::GetMousePos();
-        auto sprites = Renderer2D::Collect(m_Context.scene);
-        HandleInput({cursor.x-start.x,cursor.y-start.y}, ImGui::IsItemHovered(), sprites);
-        if (m_Drag) sprites = Renderer2D::Collect(m_Context.scene);
+        auto sprites = Renderer2D::Collect(m_Context.GetScene());
+        if (!m_Context.session.IsPlaying()) HandleInput({cursor.x-start.x,cursor.y-start.y}, ImGui::IsItemHovered(), sprites);
+        if (m_Drag) sprites = Renderer2D::Collect(m_Context.GetScene());
         BeginTextureMode(m_Target);
         ClearBackground({31,33,38,255});
         // Содержимое холста уже смешано с фоном; при выводе в ImGui холст непрозрачен.
@@ -76,7 +78,7 @@ namespace real
 
     void ViewportPanel::HandleInput(Vector2 mouse, bool hovered, const std::vector<SceneSprite>& sprites)
     {
-        auto& scene = m_Context.scene;
+        auto& scene = m_Context.GetScene();
         auto& io = ImGui::GetIO();
         bool focused = ImGui::IsWindowFocused();
         if (!focused || !ImGui::IsMouseDown(ImGuiMouseButton_Left) || m_Drag != m_Context.selected)
@@ -92,7 +94,7 @@ namespace real
             auto anchor = GetScreenToWorld2D(mouse,m_Camera);
             m_Camera.zoom = std::clamp(m_Camera.zoom * std::pow(1.2f,io.MouseWheel),0.125f,16.f);
             m_Camera.target = Vector2Add(m_Camera.target,Vector2Subtract(anchor,GetScreenToWorld2D(mouse,m_Camera)));
-            if (focused)
+            if (focused && !io.KeyCtrl && !io.KeyAlt && !io.KeySuper)
             {
                 if (ImGui::IsKeyPressed(ImGuiKey_G)) m_Tool = Tool::Move;
                 if (ImGui::IsKeyPressed(ImGuiKey_R)) m_Tool = Tool::Rotate;
@@ -145,6 +147,7 @@ namespace real
         auto start = Renderer2D::ToParentSpace(scene,*m_Drag,m_StartMouse);
         if (!local || !start) return;
         auto& transform = selected->GetComponent<TransformComponent>();
+        const auto before = transform;
         if (m_Tool == Tool::Move)
             transform.position = Vector2Add(m_StartTransform.position,Vector2Subtract(*local,*start));
         else if (m_Tool == Tool::Rotate)
@@ -162,11 +165,13 @@ namespace real
             if (radius > 0) transform.scale = Vector2Scale(m_StartTransform.scale,
                 std::clamp(Vector2Distance(point,center)/radius,0.001f,1000.f));
         }
+        m_Context.dirty |= before.position.x != transform.position.x || before.position.y != transform.position.y ||
+            before.rotation != transform.rotation || before.scale.x != transform.scale.x || before.scale.y != transform.scale.y;
     }
 
     void ViewportPanel::DrawScene(const std::vector<SceneSprite>& sprites)
     {
-        auto& scene = m_Context.scene;
+        auto& scene = m_Context.GetScene();
         Vector2 zero = GetWorldToScreen2D({},m_Camera);
         float step = 64 * m_Camera.zoom;
         while (step < 24) step *= 2;
@@ -201,9 +206,8 @@ namespace real
             {
                 auto& box = selected->GetComponent<BoxColliderComponent>();
                 auto q = Renderer2D::TransformBox(world,box.size,box.offset);
-                Vector2 low=q[0], high=q[0];
-                for (auto v : q) { low=Vector2Min(low,v); high=Vector2Max(high,v); }
-                DrawRectangleLinesEx({low.x,low.y,high.x-low.x,high.y-low.y},1/m_Camera.zoom,box.enabled ? LIME : GRAY);
+                Color color = !box.enabled ? GRAY : (box.isTrigger ? ORANGE : LIME);
+                DrawRectangleLinesEx(Geometry2D::Bounds(q),1/m_Camera.zoom,color);
             }
         }
         EndMode2D();
