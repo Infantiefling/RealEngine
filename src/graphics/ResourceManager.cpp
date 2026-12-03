@@ -9,7 +9,9 @@ namespace real
 {
     namespace fs = std::filesystem;
     ResourceManager::ResourceManager(fs::path root) : m_Root(fs::weakly_canonical(root)) {}
+
     ResourceManager::~ResourceManager() { Clear(); }
+
     const fs::path& ResourceManager::GetRoot() const { return m_Root; }
 
     fs::path ResourceManager::FindAssetRoot()

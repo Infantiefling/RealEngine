@@ -13,6 +13,7 @@ namespace real
         constexpr float jumpSpeed = 700 + launchCorrection, padSpeed = 980 + launchCorrection;
         constexpr float flashDuration = 0.07f;
         constexpr Color cyan{93,247,242,255}, gold{255,204,77,255}, ink{13,13,38,232};
+
         enum class Phase { Running, Dying, Complete };
 
         class Hazard final : public Script
@@ -29,12 +30,14 @@ namespace real
                 Freeze(Phase::Dying);
                 Context().Audio().PlaySoundEffect("realdash/crash.wav",0.48f);
             }
+
             void Finish()
             {
                 if (m_Phase != Phase::Running) return;
                 Freeze(Phase::Complete);
                 Context().Audio().PlaySoundEffect("realdash/clear.wav",0.45f);
             }
+
             void Collect(EntityId coin)
             {
                 if (m_Phase != Phase::Running || m_Coin) return;
@@ -42,12 +45,14 @@ namespace real
                 Context().Destroy(coin);
                 Context().Audio().PlaySoundEffect("realdash/coin.wav",0.55f);
             }
+
             void Pad()
             {
                 if (m_Phase != Phase::Running || m_Spider) return;
                 Context().SetVelocity(Context().Self(),{speed,-padSpeed});
                 Context().Audio().PlaySoundEffect("realdash/jump.wav",0.45f);
             }
+
             void SetMode(bool spider)
             {
                 if (m_Phase != Phase::Running) return;
@@ -56,6 +61,7 @@ namespace real
                 m_Gravity = 1;
                 auto& ctx = Context();
                 ctx.SetGravityScale(ctx.Self(),gravityScale);
+
                 ctx.SetVelocity(ctx.Self(),{speed,0});
                 if (auto* sprite = ctx.GetComponent<SpriteRendererComponent>(m_Skin))
                 {
@@ -64,6 +70,7 @@ namespace real
                     sprite->size = spider ? Vector2{32,24} : Vector2{26,26};
                 }
                 if (auto* transform = ctx.GetComponent<TransformComponent>(m_Skin)) transform->rotation = 0;
+
                 ctx.Audio().PlaySoundEffect("realdash/shift.wav",0.4f);
             }
 
@@ -80,15 +87,18 @@ namespace real
                 Context().SetVelocity(Context().Self(),{});
                 Context().SetGravityScale(Context().Self(),0);
             }
+
             void OnStart() override
             {
                 auto& ctx = Context();
                 ctx.SetGravityScale(ctx.Self(),gravityScale);
                 m_StartX = ctx.WorldPosition(ctx.Self()).value().x;
                 for (auto id : ctx.Objects().GetChildren(ctx.Self()))
+
                     if (ctx.Find(id)->GetTag() == "DashSkin") m_Skin = id;
                 auto finish = ctx.Objects().FindByTag("DashFinish");
                 if (!finish.empty()) m_Finish = finish.front();
+
                 m_Beam = ctx.Create("Phase trail");
                 auto* beam = ctx.AddComponent<SpriteRendererComponent>(m_Beam);
                 beam->texturePath = "realdash/trail.png";
@@ -96,6 +106,7 @@ namespace real
                 beam->layer = 3;
                 ctx.Audio().PlayMusic("realdash/pulse.wav",0.32f);
             }
+
             void OnDestroy() override { Context().Destroy(m_Beam); }
 
             void Teleport()
@@ -105,18 +116,24 @@ namespace real
                 auto query = ctx.Query();
                 auto box = query.Bounds(id);
                 if (!box) return;
+
                 Vector2 direction{0,float(-m_Gravity)};
                 auto hit = query.BoxCast(*box,direction,100000,id);
                 if (!hit || hit->normal.y != -direction.y || hit->distance <= 0) return;
+
                 const float dy = direction.y*hit->distance;
                 box->y += dy;
                 if (!query.Overlaps(*box,id).empty()) return;
+
                 auto origin = ctx.WorldPosition(id).value();
                 if (!ctx.Move(id,{0,dy})) return;
+
                 m_Gravity = -m_Gravity;
                 ctx.SetGravityScale(id,m_Gravity*gravityScale);
                 ctx.SetVelocity(id,{speed,0});
+
                 if (auto* sprite = ctx.GetComponent<SpriteRendererComponent>(m_Skin)) sprite->flipY = m_Gravity < 0;
+
                 if (auto* beam = ctx.GetComponent<SpriteRendererComponent>(m_Beam))
                 {
                     ctx.SetWorldPosition(m_Beam,{origin.x,origin.y + dy/2});
@@ -125,11 +142,14 @@ namespace real
                     beam->visible = true;
                     beam->tint = WHITE;
                 }
+
                 ctx.Audio().PlaySoundEffect("realdash/shift.wav",0.5f);
+
                 // Проверяем только место посадки, в том числе перед следующим движением по X.
                 for (auto other : query.Overlaps(*box,id,false))
                     if (dynamic_cast<Hazard*>(ctx.FindScript(other))) Die();
             }
+
             void OnFixedUpdate(float dt) override
             {
                 auto& ctx = Context();
@@ -137,6 +157,7 @@ namespace real
                 const auto& input = ctx.Controls();
                 const bool action = input.IsKeyPressed(KEY_SPACE) || input.IsKeyPressed(KEY_UP)
                     || input.IsMouseButtonPressed(MOUSE_BUTTON_LEFT);
+
                 if (m_Phase == Phase::Complete) { if (action) ctx.RestartScene(); return; }
                 if (m_Phase == Phase::Dying)
                 {
@@ -144,6 +165,7 @@ namespace real
                     if (m_DeathTime >= 0.11f) ctx.RestartScene();
                     return;
                 }
+
                 m_ModeHint = std::max(0.f,m_ModeHint-dt);
                 if (m_Flash > 0)
                 {
@@ -154,16 +176,19 @@ namespace real
                         beam->tint.a = static_cast<unsigned char>(255*m_Flash/flashDuration);
                     }
                 }
+
                 auto velocity = ctx.GetVelocity(id);
                 if (!velocity) return;
                 velocity->x = speed;
                 const bool grounded = ctx.IsGrounded(id);
+
                 if (grounded && action && !m_Spider)
                 {
                     velocity->y = -jumpSpeed;
                     ctx.Audio().PlaySoundEffect("realdash/jump.wav",0.45f);
                 }
                 ctx.SetVelocity(id,*velocity);
+
                 if (!m_Spider)
                 {
                     if (auto* t = ctx.GetComponent<TransformComponent>(m_Skin))
@@ -171,10 +196,12 @@ namespace real
                 }
                 else if (grounded && action) Teleport();
             }
+
             void OnCollisionEnter(const ScriptContact& contact) override
             {
                 if (contact.normal.x > 0.5f) Die();
             }
+
             void OnDrawHud(const HudCanvas& hud) override
             {
                 auto& ctx = Context();
@@ -182,15 +209,18 @@ namespace real
                 auto finish = ctx.WorldPosition(m_Finish);
                 float progress = finish && finish->x > m_StartX ? std::clamp((x-m_StartX)/(finish->x-m_StartX),0.f,1.f) : 0;
                 if (m_Phase == Phase::Complete) progress = 1;
+
                 auto size = hud.Size();
                 const float w = std::max(1.f,std::min(size.x-20,348.f));
                 const float left = (size.x-w)/2;
+
                 hud.Rect({left,8,w,40},ink);
                 hud.Text({left+8,12},m_Spider ? "SPIDER" : "CUBE",14,cyan);
                 hud.Text({left+w*0.29f,12},std::to_string(int(progress*100))+"%",14,WHITE);
                 hud.Text({left+w*0.48f,12},m_Coin ? "COIN 1/1" : "COIN 0/1",14,gold);
                 hud.Text({left+w*0.77f,12},"TRY "+std::to_string(ctx.RestartCount()+1),14,WHITE);
                 hud.Progress({left+8,34,w-16,5},progress,{56,45,88,255},cyan);
+
                 if (m_Phase == Phase::Complete)
                 {
                     float y = size.y*0.5f-50;
@@ -220,14 +250,17 @@ namespace real
         {
             return dynamic_cast<RealDashPlayer*>(ctx.FindScript(other));
         }
+
         void Hazard::OnTriggerEnter(const ScriptContact& c)
         {
             if (auto* p = Player(Context(),c.other)) p->Die();
         }
+
         class JumpPad final : public Script
         {
             void OnTriggerEnter(const ScriptContact& c) override { if (auto* p = Player(Context(),c.other)) p->Pad(); }
         };
+
         class ModePortal final : public Script
         {
             void OnTriggerEnter(const ScriptContact& c) override
@@ -235,14 +268,17 @@ namespace real
                 if (auto* p = Player(Context(),c.other)) p->SetMode(Context().Find(Context().Self())->GetTag() == "ToSpider");
             }
         };
+
         class SecretCoin final : public Script
         {
             void OnTriggerEnter(const ScriptContact& c) override { if (auto* p = Player(Context(),c.other)) p->Collect(Context().Self()); }
         };
+
         class LevelFinish final : public Script
         {
             void OnTriggerEnter(const ScriptContact& c) override { if (auto* p = Player(Context(),c.other)) p->Finish(); }
         };
+
         class CameraFollow final : public Script
         {
             EntityId m_Player = 0, m_DistanceLayer = 0;
@@ -264,6 +300,7 @@ namespace real
                     m_BackdropStart = ctx.WorldPosition(m_DistanceLayer).value().x;
                 }
             }
+
             void OnFixedUpdate(float) override
             {
                 auto& ctx = Context();
@@ -275,6 +312,7 @@ namespace real
             }
         };
     }
+
     void RegisterRealDashScripts(ScriptRegistry& registry)
     {
         registry.Register<RealDashPlayer>("RealDashPlayer");

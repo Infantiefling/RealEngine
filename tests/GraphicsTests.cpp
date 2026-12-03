@@ -32,6 +32,7 @@ static void CheckGeometry()
         CHECK(CheckCollisionPointRec(outside,{lo.x,lo.y,hi.x-lo.x,hi.y-lo.y}));
         CHECK(!Renderer2D::Pick(sprites,outside));
     }
+
     CHECK(Renderer2D::Pick(sprites,{13,22}) == child.GetId());
     child.GetComponent<TransformComponent>().scale.x = -1;
     CHECK(Renderer2D::Pick(Renderer2D::Collect(scene),{13,22}) == child.GetId());

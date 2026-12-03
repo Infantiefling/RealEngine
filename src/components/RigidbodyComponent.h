@@ -5,6 +5,7 @@
 namespace real
 {
     enum class BodyType { Static, Dynamic, Kinematic };
+
     struct RigidbodyComponent
     {
         BodyType bodyType = BodyType::Dynamic;

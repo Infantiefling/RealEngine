@@ -19,6 +19,7 @@ namespace real::Renderer2D
             auto& sprite = entity.GetComponent<SpriteRendererComponent>();
             if (sprite.visible) sprites.push_back({id, sprite.layer, TransformBox(*scene.GetWorldTransform(id), sprite.size)});
         }
+
         std::sort(sprites.begin(), sprites.end(), [](const auto& a, const auto& b) {
             return std::tie(a.layer,a.id) < std::tie(b.layer,b.id);
         });

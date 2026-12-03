@@ -148,17 +148,21 @@ namespace real
                 }
             }
         }
+
         if (!m_Drag || !selected) return;
         if (m_Tool == Tool::Move)
         {
             if (m_MoveHandle == MoveHandle::X) point.y = m_StartMouse.y;
             if (m_MoveHandle == MoveHandle::Y) point.x = m_StartMouse.x;
         }
+
         auto local = Renderer2D::ToParentSpace(scene,*m_Drag,point);
         auto start = Renderer2D::ToParentSpace(scene,*m_Drag,m_StartMouse);
         if (!local || !start) return;
+
         auto& transform = selected->GetComponent<TransformComponent>();
         const auto before = transform;
+
         if (m_Tool == Tool::Move)
             transform.position = Vector2Add(m_StartTransform.position,Vector2Subtract(*local,*start));
         else if (m_Tool == Tool::Rotate)
@@ -176,6 +180,7 @@ namespace real
             if (radius > 0) transform.scale = Vector2Scale(m_StartTransform.scale,
                 std::clamp(Vector2Distance(point,center)/radius,0.001f,1000.f));
         }
+
         m_Context.dirty |= before.position.x != transform.position.x || before.position.y != transform.position.y ||
             before.rotation != transform.rotation || before.scale.x != transform.scale.x || before.scale.y != transform.scale.y;
     }
@@ -187,6 +192,7 @@ namespace real
         float step = 64 * m_Camera.zoom;
         while (step < 24) step *= 2;
         while (step > 96) step *= 0.5f;
+
         int width = m_Target.texture.width, height = m_Target.texture.height;
         const auto drawGrid = [&](float spacing, Color color)
         {
@@ -195,10 +201,12 @@ namespace real
             for (float y = std::fmod(zero.y, spacing); y < height; y += spacing)
                 DrawLineV({0,y}, {float(width),y}, color);
         };
+
         drawGrid(step, EditorStyle::grid);
         drawGrid(step * 4, EditorStyle::majorGrid);
         DrawLineV({0,zero.y}, {float(width),zero.y}, EditorStyle::gridX);
         DrawLineV({zero.x,0}, {zero.x,float(height)}, EditorStyle::gridY);
+
         BeginMode2D(m_Camera);
         for (auto id : scene.GetEntities())
         {
@@ -209,7 +217,9 @@ namespace real
                 DrawCircleLinesV(center,5/m_Camera.zoom,GRAY);
             }
         }
+
         Renderer2D::Draw(scene,sprites,m_Resources);
+
         auto* selected = m_Context.selected ? scene.FindEntity(*m_Context.selected) : nullptr;
         if (selected)
         {
@@ -229,6 +239,7 @@ namespace real
         }
         EndMode2D();
         if (!selected) return;
+
         auto center = GetWorldToScreen2D(Origin(scene,selected->GetId()),m_Camera);
         if (m_Tool == Tool::Move)
         {
@@ -242,12 +253,14 @@ namespace real
                 DrawLineEx(center,base,4*s,color);
                 DrawTriangle(tip,Vector2Subtract(base,wing),Vector2Add(base,wing),color);
             }
+
             auto r = gripRadius*s;
             Rectangle grip{center.x-r,center.y-r,2*r,2*r};
             DrawRectangleRec(grip, EditorStyle::gripFill);
             DrawRectangleLinesEx(grip,2*s,EditorStyle::selection);
             return;
         }
+
         DrawCircleLinesV(center,5,EditorStyle::selection);
         if (m_Tool == Tool::Rotate) DrawCircleLinesV(center,30,EditorStyle::selection);
         else

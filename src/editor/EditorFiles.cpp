@@ -16,6 +16,7 @@ namespace real
     }
 
     bool Editor::ShouldClose() const { return m_ShouldClose; }
+
     void Editor::RequestClose() { m_CloseRequested = true; }
 
     void Editor::ResetInteraction()

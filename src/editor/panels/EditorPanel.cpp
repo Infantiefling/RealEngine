@@ -12,6 +12,7 @@ const std::string& EditorPanel::GetName() const
 }
 
 void EditorPanel::Shutdown() {}
+
 void EditorPanel::Init() {}
 
 void EditorPanel::ResetInteraction() {}

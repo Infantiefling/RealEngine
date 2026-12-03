@@ -17,10 +17,12 @@ namespace real
         rlImGuiSetup(true);
         m_Editor.Init();
     }
+
     void Engine::Update(float deltaTime)
     {
         if (m_Session.IsPlaying()) m_Session.Update(deltaTime, m_Editor.GetGameInput());
     }
+
     void Engine::Shutdown()
     {
         m_Editor.Shutdown();

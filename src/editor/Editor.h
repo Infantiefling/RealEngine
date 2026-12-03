@@ -30,6 +30,7 @@ namespace real
         void BuildDefaultLayout(unsigned int dockspaceId, float width, float height);
 
         enum class Action { None, New, Open, Close };
+
         enum class Dialog { None, Open, SaveAs, Unsaved, Replace, Error };
         Action m_Pending = Action::None;
         Dialog m_Dialog = Dialog::None;

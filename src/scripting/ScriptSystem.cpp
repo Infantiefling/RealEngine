@@ -17,6 +17,7 @@ namespace real
             m_Messages.push_back(instance.name + " [" + std::to_string(instance.context.Self()) +
                 "] " + handler + ": " + reason);
         };
+
         try { callback(); }
         catch (const std::exception& error) { report(error.what()); }
         catch (...) { report("Unknown C++ exception"); }
@@ -26,22 +27,27 @@ namespace real
     {
         auto* entity = m_Scene.FindEntity(id);
         if (!entity || !entity->IsActive() || !entity->HasComponent<ScriptComponent>()) return {};
+
         const auto& component = entity->GetComponent<ScriptComponent>();
         return component.enabled ? component.scriptName : std::string{};
     }
+
     bool ScriptSystem::Runnable(EntityId id, const Instance& instance) const
     {
         return instance.script && !instance.failed && instance.name == Assigned(id);
     }
+
     void ScriptSystem::End(Instance& instance)
     {
         if (instance.script) Guard(instance, "OnDestroy", [&] { instance.script->OnDestroy(); });
         instance.script.reset();
     }
+
     ScriptSystem::~ScriptSystem()
     {
         for (auto& [id, instance] : m_Instances) End(instance);
     }
+
     void ScriptSystem::Sync()
     {
         for (auto it = m_Instances.begin(); it != m_Instances.end();)
@@ -50,12 +56,14 @@ namespace real
             End(it->second);
             it = m_Instances.erase(it);
         }
+
         // Снимок ID допускает создание объектов из OnStart.
         for (auto id : m_Scene.GetEntities())
         {
             if (m_Instances.contains(id)) continue;
             auto name = Assigned(id);
             if (name.empty()) continue;
+
             auto& slot = m_Instances.emplace(id, Instance{name, ScriptContext(*this,id)}).first->second;
             Guard(slot, "Create", [&]
             {
@@ -63,15 +71,18 @@ namespace real
                 if (!slot.script) throw std::runtime_error("Unregistered script");
                 slot.script->m_Context = &slot.context;
             });
+
             if (slot.script) Guard(slot, "OnStart", [&] { slot.script->OnStart(); });
         }
     }
+
     void ScriptSystem::Flush()
     {
         auto pending = std::exchange(m_Destroy, {});
         for (auto root : pending)
         {
             if (!m_Scene.FindEntity(root)) continue;
+
             // Завершаем всю ветвь до удаления её компонентов.
             for (auto it = m_Instances.begin(); it != m_Instances.end();)
             {
@@ -79,15 +90,19 @@ namespace real
                 End(it->second);
                 it = m_Instances.erase(it);
             }
+
             m_Scene.DestroyEntity(root);
         }
     }
+
     void ScriptSystem::DrawHud(const HudCanvas& canvas)
     {
         for (auto& [id, slot] : m_Instances)
             if (Runnable(id,slot)) Guard(slot,"OnDrawHud",[&] { slot.script->OnDrawHud(canvas); });
     }
+
     void ScriptSystem::Start() { Sync(); Flush(); }
+
     void ScriptSystem::Update(float dt)
     {
         Sync();
@@ -95,6 +110,7 @@ namespace real
             if (Runnable(id, slot)) Guard(slot, "OnUpdate", [&] { slot.script->OnUpdate(dt); });
         Flush();
     }
+
     void ScriptSystem::FixedUpdate(float dt)
     {
         Sync();
@@ -102,11 +118,13 @@ namespace real
             if (Runnable(id, slot)) Guard(slot, "OnFixedUpdate", [&] { slot.script->OnFixedUpdate(dt); });
         Flush();
     }
+
     void ScriptSystem::Deliver(EntityId id, PhysicsEventType type, ScriptContact contact)
     {
         auto it = m_Instances.find(id);
         if (it == m_Instances.end() || !Runnable(id,it->second)) return;
         auto& slot = it->second;
+
         using Handler = void (Script::*)(const ScriptContact&);
         struct Binding { const char* name; Handler handler; };
         static constexpr Binding handlers[] = {
@@ -114,19 +132,24 @@ namespace real
             {"OnCollisionExit", &Script::OnCollisionExit}, {"OnTriggerEnter", &Script::OnTriggerEnter},
             {"OnTriggerStay", &Script::OnTriggerStay}, {"OnTriggerExit", &Script::OnTriggerExit}
         };
+
         auto binding = handlers[static_cast<unsigned>(type)];
         Guard(slot, binding.name, [&] { ((*slot.script).*binding.handler)(contact); });
     }
+
     void ScriptSystem::Dispatch(std::span<const PhysicsEvent> events)
     {
         Sync();
+
         for (const auto& event : events)
         {
             Deliver(event.first, event.type, {event.second, event.normal});
             Deliver(event.second, event.type, {event.first, {-event.normal.x, -event.normal.y}});
         }
+
         Flush();
     }
+
     std::optional<std::filesystem::path> ScriptSystem::TakeSceneRequest()
     {
         return std::exchange(m_Request, {});

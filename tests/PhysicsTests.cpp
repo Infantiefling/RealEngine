@@ -22,21 +22,25 @@ namespace
         e.AddComponent<BoxColliderComponent>().size = size;
         return e;
     }
+
     Entity& Dynamic(Scene& scene, Vector2 pos)
     {
         auto& e=Box(scene,pos);
         e.AddComponent<RigidbodyComponent>();
         return e;
     }
+
     Vector2 Position(const Scene& scene,EntityId id)
     {
         auto m=scene.GetWorldTransform(id).value();
         return {m.m12,m.m13};
     }
+
     void Run(PhysicsSystem& physics,int steps)
     {
         for (int i=0;i<steps;++i) physics.Update(dt);
     }
+
     bool Has(const PhysicsSystem& physics, PhysicsEventType type, EntityId a, EntityId b)
     {
         for (auto& event : physics.GetEvents())

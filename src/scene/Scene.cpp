@@ -59,6 +59,7 @@ namespace real
         std::sort(ids.begin(), ids.end());
         return ids;
     }
+
     std::vector<EntityId> Scene::GetEntities() const
     {
         return Collect(m_Entities, [&](const Entity& entity) { return true; });
@@ -83,6 +84,7 @@ namespace real
     {
         return Collect(m_Entities, [&](const Entity& entity) { return entity.m_Parent == id; });
     }
+
     void Scene::Clear() { m_Entities.clear(); }
 
     std::optional<EntityId> Scene::GetParent(EntityId id) const

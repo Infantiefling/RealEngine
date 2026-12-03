@@ -7,7 +7,9 @@ namespace real
     {
         DrawText(text.c_str(),static_cast<int>(position.x),static_cast<int>(position.y),size,color);
     }
+
     void HudCanvas::Rect(Rectangle bounds, Color color) const { DrawRectangleRec(bounds,color); }
+
     void HudCanvas::Progress(Rectangle bounds, float fraction, Color track, Color fill) const
     {
         Rect(bounds,track);

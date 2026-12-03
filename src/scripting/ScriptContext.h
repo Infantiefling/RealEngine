@@ -32,12 +32,15 @@ namespace real
             auto* entity = Find(id);
             return entity && entity->HasComponent<T>() ? &entity->GetComponent<T>() : nullptr;
         }
+
         template<class T> bool HasComponent(EntityId id) const { return GetComponent<T>(id) != nullptr; }
+
         template<class T> T* AddComponent(EntityId id)
         {
             auto* entity = Find(id);
             return entity ? &entity->AddComponent<T>() : nullptr;
         }
+
         template<class T> bool RemoveComponent(EntityId id)
         {
             auto* entity = Find(id);

@@ -25,6 +25,7 @@ namespace real
                 if (auto* sprite = ctx.GetComponent<SpriteRendererComponent>(id); sprite && direction)
                     sprite->flipX = direction < 0;
             }
+
             void OnTriggerEnter(const ScriptContact& contact) override
             {
                 auto* item = Context().Find(contact.other);
@@ -37,6 +38,7 @@ namespace real
         {
             float m_Origin = 0, m_Direction = 1;
             void OnStart() override { m_Origin = Context().WorldPosition(Context().Self()).value().x; }
+
             void OnFixedUpdate(float) override
             {
                 auto& ctx = Context();
@@ -54,6 +56,7 @@ namespace real
             auto* entity = ctx.Find(id);
             return entity && entity->GetTag() == "Player";
         }
+
         class Collectible final : public Script
         {
             bool m_Claimed = false;
@@ -64,6 +67,7 @@ namespace real
                 Context().Destroy(Context().Self());
             }
         };
+
         class DamageZone final : public Script
         {
             void OnTriggerEnter(const ScriptContact& contact) override
@@ -75,6 +79,7 @@ namespace real
                 }
             }
         };
+
         class LevelExit final : public Script
         {
             bool m_Finished = false;

@@ -19,6 +19,7 @@ namespace real
         ResourceManager& m_Resources;
         RenderTexture2D m_Target{};
         Camera2D m_Camera{{},{},0,1};
+
         enum class MoveHandle { None, Free, X, Y };
         static MoveHandle HitMoveHandle(Vector2 delta);
         MoveHandle m_MoveHandle = MoveHandle::None;

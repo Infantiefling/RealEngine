@@ -37,6 +37,7 @@ namespace real
     static bool DrawVector(const char* label, Vector2& vector)
     {
         bool changed = false;
+
         Field(label);
         ImGui::PushID(label);
         const float gap = ImGui::GetStyle().ItemInnerSpacing.x;
@@ -44,16 +45,19 @@ namespace real
         const float width = ImMax(1.0f, (ImGui::GetContentRegionAvail().x - 2 * axisWidth - 3 * gap) * 0.5f);
         ImGui::AlignTextToFramePadding();
         ImGui::TextColored(EditorStyle::Tint(EditorStyle::axisX), "X");
+
         ImGui::SameLine(0, gap);
         bool twoRows = width < ImGui::CalcTextSize("-1.23456e+38").x + ImGui::GetStyle().FramePadding.x*2;
         ImGui::SetNextItemWidth(twoRows ? -1.0f : width);
         changed |= ImGui::DragFloat("##X", &vector.x, 0.1f, 0, 0, "%.6g");
         if (!twoRows) ImGui::SameLine(0, gap);
+
         ImGui::AlignTextToFramePadding();
         ImGui::TextColored(EditorStyle::Tint(EditorStyle::axisY), "Y");
         ImGui::SameLine(0, gap);
         ImGui::SetNextItemWidth(-1);
         changed |= ImGui::DragFloat("##Y", &vector.y, 0.1f, 0, 0, "%.6g");
+
         ImGui::PopID();
         return changed;
     }
@@ -61,9 +65,12 @@ namespace real
     static bool DrawFields(TransformComponent& value)
     {
         bool changed = false;
+
         changed |= DrawVector("Local Position", value.position);
+
         Field("Rotation (degrees)");
         changed |= ImGui::DragFloat("##Rotation (degrees)", &value.rotation);
+
         changed |= DrawVector("Scale", value.scale);
         return changed;
     }
@@ -71,8 +78,10 @@ namespace real
     static bool DrawFields(SpriteRendererComponent& value)
     {
         bool changed = false;
+
         Field("Texture Path");
         changed |= ImGui::InputText("##Texture Path", &value.texturePath);
+
         if (ImGui::BeginDragDropTarget())
         {
             if (auto* payload = ImGui::AcceptDragDropPayload("REAL_TEXTURE"))
@@ -82,7 +91,9 @@ namespace real
             }
             ImGui::EndDragDropTarget();
         }
+
         changed |= DrawVector("Size", value.size);
+
         auto color = ColorNormalize(value.tint);
         float rgb[]{color.x, color.y, color.z};
         Field("Tint");
@@ -94,6 +105,7 @@ namespace real
             tint.a = value.tint.a;
             value.tint = tint;
         }
+
         Field("Opacity");
         float opacity = value.tint.a * (100.0f/255.0f);
         bool opacityChanged = ImGui::SliderFloat("##Opacity",&opacity,0,100,"%.0f%%",ImGuiSliderFlags_AlwaysClamp);
@@ -101,14 +113,18 @@ namespace real
         if (opacityChanged)
             value.tint.a = static_cast<unsigned char>(opacity * 2.55f + 0.5f);
         if (ImGui::IsItemHovered()) ImGui::SetTooltip("Fill opacity, or a multiplier for the texture's own alpha.");
+
         Field("Layer");
         changed |= ImGui::InputInt("##Layer", &value.layer, 0, 0);
+
         Field("Visible");
         changed |= ImGui::Checkbox("##Visible", &value.visible);
+
         Field("Flip X");
         changed |= ImGui::Checkbox("##Flip X", &value.flipX);
         Field("Flip Y");
         changed |= ImGui::Checkbox("##Flip Y", &value.flipY);
+
         return changed;
     }
 
@@ -121,6 +137,7 @@ namespace real
             value.size.y = std::max(0.001f,value.size.y);
             changed = true;
         }
+
         changed |= DrawVector("Offset", value.offset);
         Field("Trigger");
         changed |= ImGui::Checkbox("##Trigger", &value.isTrigger);
@@ -138,13 +155,16 @@ namespace real
         bool typeChanged = ImGui::Combo("##Body Type", &type, names, 3);
         changed |= typeChanged;
         if (typeChanged) value.bodyType = static_cast<BodyType>(type);
+
         ImGui::BeginDisabled(value.bodyType == BodyType::Static);
         changed |= DrawVector("Velocity", value.velocity);
         ImGui::EndDisabled();
+
         Field("Mass");
         changed |= ImGui::DragFloat("##Mass", &value.mass, 0.1f, 0.001f, std::numeric_limits<float>::max(), "%.3f", ImGuiSliderFlags_AlwaysClamp);
         Field("Gravity Scale");
         changed |= ImGui::DragFloat("##Gravity Scale", &value.gravityScale, 0.1f);
+
         return changed;
     }
 
@@ -153,6 +173,7 @@ namespace real
         bool changed = false;
         Field("Zoom");
         changed |= ImGui::DragFloat("##Zoom", &value.zoom, 0.01f);
+
         Field("Primary");
         changed |= ImGui::Checkbox("##Primary", &value.isPrimary);
         return changed;
@@ -170,6 +191,7 @@ namespace real
                 if (ImGui::Selectable(name.c_str(), name == value.scriptName)) { value.scriptName = name; changed = true; }
             ImGui::EndCombo();
         }
+
         if (!value.scriptName.empty() && !registry.Contains(value.scriptName))
         {
             ImGui::PushStyleColor(ImGuiCol_Text, EditorStyle::warning);

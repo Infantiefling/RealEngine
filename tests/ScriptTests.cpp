@@ -18,20 +18,26 @@ namespace
     {
         int m_Frames = 0;
         void OnStart() override { history.push_back("start"); }
+
         void OnUpdate(float) override { history.push_back("frame" + std::to_string(++m_Frames)); }
+
         void OnFixedUpdate(float dt) override { CHECK(dt == tick); history.push_back("fixed"); }
+
         void OnDestroy() override { history.push_back("end"); }
     };
+
     class Fault : public Script
     {
         void OnUpdate(float) override { throw std::runtime_error("example failure"); }
     };
+
     Entity& Attach(Scene& scene, const char* type)
     {
         auto& entity = scene.CreateEntity();
         entity.AddComponent<ScriptComponent>().scriptName = type;
         return entity;
     }
+
     void RegistryAndLifetime()
     {
         SceneSession session;
@@ -108,6 +114,7 @@ namespace
             c.AddComponent<ScriptComponent>(id)->scriptName = "Probe";
         }
     };
+
     void ObjectApi()
     {
         SceneSession s;
@@ -132,13 +139,20 @@ namespace
             received.push_back({event,Context().Self(),c});
             if (event == 't' && Context().Find(Context().Self())->GetTag() == "remove") Context().Destroy(Context().Self());
         }
+
         void OnCollisionEnter(const ScriptContact& c) override { Record('c',c); }
+
         void OnCollisionStay(const ScriptContact& c) override { Record('s',c); }
+
         void OnCollisionExit(const ScriptContact& c) override { Record('x',c); }
+
         void OnTriggerEnter(const ScriptContact& c) override { Record('t',c); }
+
         void OnTriggerStay(const ScriptContact& c) override { Record('u',c); }
+
         void OnTriggerExit(const ScriptContact& c) override { Record('v',c); }
     };
+
     void Contacts(bool trigger, bool remove)
     {
         received.clear();
@@ -182,9 +196,12 @@ namespace
             if (input.IsMouseButtonPressed(0)) state += "m";
             history.push_back(state);
         }
+
         void OnUpdate(float) override { Record("U"); }
+
         void OnFixedUpdate(float) override { Record("F"); }
     };
+
     void InputBuffer()
     {
         SceneSession s;
@@ -216,6 +233,7 @@ namespace
             if (tag == "restart") c.RestartScene();
         }
     };
+
     void Level(const std::filesystem::path& assets)
     {
         SceneSession s;
@@ -294,6 +312,7 @@ namespace
         CHECK(s.GetActiveScene().FindEntity(token) && s.GetActiveScene().GetWorldTransform(patrol)->m12 == 330);
     }
 }
+
 int main(int argc, char** argv)
 {
     try

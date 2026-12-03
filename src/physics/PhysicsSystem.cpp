@@ -38,6 +38,7 @@ namespace real
             bool hasChildren = false;
             const RigidbodyComponent* carrier = nullptr;
             double inverseMass = 0;
+
             Vector2 Velocity() const
             {
                 if (movable) return rb->velocity;
@@ -58,11 +59,14 @@ namespace real
         bool ContactNormal(Rectangle a, Rectangle b, bool trigger, Vector2& normal, float& depth)
         {
             if (a.width<=0 || a.height<=0 || b.width<=0 || b.height<=0) return false;
+
             float right = a.x+a.width-b.x, left = b.x+b.width-a.x;
             float down = a.y+a.height-b.y, up = b.y+b.height-a.y;
             float x = std::min(left,right), y = std::min(up,down);
+
             if (trigger) return x>0 && y>0;
             if (std::min(x,y)<-contactTolerance || std::max(x,y)<=0) return false;
+
             depth = std::max(0.f,std::min(x,y));
             normal = x<y ? Vector2{right<=left ? 1.f : -1.f,0} : Vector2{0,down<=up ? 1.f : -1.f};
             return true;
@@ -73,11 +77,13 @@ namespace real
             auto origin = Origin(*scene.GetWorldTransform(body.id));
             auto local = Geometry2D::ToParentSpace(scene,body.id,Vector2Add(origin,delta));
             if (!local || !Finite(*local)) return;
+
             // Коррекция родителя не должна сообщать скачок независимому движущемуся телу-потомку.
             if (body.hasChildren)
                 for (auto* child : movers)
                     if (scene.IsDescendantOf(child->id,body.id))
                         child->target = Origin(*scene.GetWorldTransform(child->id));
+
             body.transform.position = *local;
             if (body.hasChildren)
                 for (auto* child : movers)
@@ -86,6 +92,7 @@ namespace real
                         auto pos = Geometry2D::ToParentSpace(scene,child->id,child->target);
                         if (pos && Finite(*pos)) child->transform.position = *pos;
                     }
+
             RefreshBounds(scene,body);
             if (body.hasChildren)
                 for (auto& other : bodies)
@@ -108,8 +115,11 @@ namespace real
         m_Gravity = gravity;
         return true;
     }
+
     Vector2 PhysicsSystem::GetGravity() const { return m_Gravity; }
+
     const std::vector<PhysicsEvent>& PhysicsSystem::GetEvents() const { return m_Events; }
+
     bool PhysicsSystem::SetVelocity(EntityId id, Vector2 value)
     {
         auto* rb = Rigidbody(m_Scene,id);
@@ -117,12 +127,14 @@ namespace real
         rb->velocity = value;
         return true;
     }
+
     std::optional<Vector2> PhysicsSystem::GetVelocity(EntityId id) const
     {
         auto* rb = Rigidbody(m_Scene,id);
         if (!rb) return {};
         return rb->bodyType==BodyType::Static ? Vector2{} : rb->velocity;
     }
+
     bool PhysicsSystem::AddForce(EntityId id, Vector2 force)
     {
         auto* rb = Rigidbody(m_Scene,id);
@@ -132,12 +144,14 @@ namespace real
         m_Forces[id] = sum;
         return true;
     }
+
     bool PhysicsSystem::AddImpulse(EntityId id, Vector2 impulse)
     {
         auto* rb = Rigidbody(m_Scene,id);
         if (!rb || rb->bodyType!=BodyType::Dynamic || !ValidMass(rb->mass)) return false;
         return SetVelocity(id,{rb->velocity.x+impulse.x/rb->mass,rb->velocity.y+impulse.y/rb->mass});
     }
+
     bool PhysicsSystem::SetGravityScale(EntityId id, float scale)
     {
         auto* rb = Rigidbody(m_Scene,id);
@@ -145,6 +159,7 @@ namespace real
         rb->gravityScale = scale;
         return true;
     }
+
     bool PhysicsSystem::IsGrounded(EntityId id) const
     {
         auto* rb = Rigidbody(m_Scene,id);
@@ -157,6 +172,7 @@ namespace real
         m_Events.clear();
         if (!std::isfinite(deltaTime) || deltaTime<=0) return;
         m_Accumulator += std::min(deltaTime,maxSteps*fixedStep);
+
         while (m_Accumulator+1e-12 >= fixedStep)
         {
             const float dt = static_cast<float>(fixedStep);
@@ -173,29 +189,35 @@ namespace real
         std::vector<Body> bodies;
         std::set<EntityId> ancestors;
         float minExtent = std::numeric_limits<float>::max(), maxSpeed = 0;
+
         for (auto id : m_Scene.GetEntities())
         {
             auto& entity = *m_Scene.FindEntity(id);
             auto* rb = entity.HasComponent<RigidbodyComponent>() ? &entity.GetComponent<RigidbodyComponent>() : nullptr;
             if (rb) rb->isGrounded = false;
             if (!entity.IsActive()) continue;
+
             auto* box = entity.HasComponent<BoxColliderComponent>() ? &entity.GetComponent<BoxColliderComponent>() : nullptr;
             if (box && (!box->enabled || !Finite(box->size) || box->size.x<=0 || box->size.y<=0)) box = nullptr;
             if (!box && !rb) continue;
+
             Body body{id,entity.GetComponent<TransformComponent>(),rb,box};
             for (auto p=m_Scene.GetParent(id); p; p=m_Scene.GetParent(*p))
             {
                 ancestors.insert(*p);
                 ++body.depth;
             }
+
             body.movable = rb && rb->bodyType!=BodyType::Static && Finite(rb->velocity) &&
                 Geometry2D::ToParentSpace(m_Scene,id,{}).has_value();
+
             if (body.movable && rb->bodyType==BodyType::Dynamic)
             {
                 body.movable = ValidMass(rb->mass) && std::isfinite(rb->gravityScale);
                 if (body.movable)
                 {
                     body.inverseMass = 1.0/rb->mass;
+
                     auto it = m_Forces.find(id);
                     Vector2 force = it==m_Forces.end() ? Vector2{} : it->second;
                     Vector2 next{float(rb->velocity.x+dt*(double(m_Gravity.x)*rb->gravityScale+force.x*body.inverseMass)),
@@ -204,6 +226,7 @@ namespace real
                     else { body.movable = false; body.inverseMass = 0; }
                 }
             }
+
             RefreshBounds(m_Scene,body);
             if (body.bounds.width>0 && body.bounds.height>0)
                 minExtent = std::min({minExtent,body.bounds.width,body.bounds.height});
@@ -212,17 +235,21 @@ namespace real
             bodies.push_back(body);
         }
         m_Forces.clear();
+
         std::vector<Body*> movers;
         for (auto& body : bodies)
         {
             body.hasChildren = ancestors.contains(body.id);
             if (body.movable) movers.push_back(&body);
         }
+
         std::stable_sort(movers.begin(),movers.end(),[](auto a,auto b){ return a->depth < b->depth; });
+
         // Коллайдеры с общим движущимся предком сохраняют взаимное положение.
         // Между собой они могут выдавать события триггеров, но не создают внутреннюю опору.
         std::map<EntityId,const RigidbodyComponent*> movingBodies;
         for (auto* mover : movers) movingBodies.emplace(mover->id,mover->rb);
+
         for (auto& body : bodies)
         {
             for (std::optional<EntityId> p=body.id; p; p=m_Scene.GetParent(*p))
@@ -231,19 +258,23 @@ namespace real
                 if (it != movingBodies.end()) { body.carrier=it->second; break; }
             }
         }
+
         auto count = static_cast<int>(std::clamp(std::ceil(4.0*maxSpeed*dt/minExtent),1.0,double(maxSubsteps)));
         float h = dt/count;
         Contacts contacts;
+
         for (int sub=0; sub<count; ++sub)
         {
             // Сначала фиксируем мировые цели всех тел, затем переносим родителей раньше детей.
             for (auto* b : movers)
                 b->target = Vector2Add(Origin(*m_Scene.GetWorldTransform(b->id)),Vector2Scale(b->Velocity(),h));
+
             for (auto* b : movers)
             {
                 auto local = Geometry2D::ToParentSpace(m_Scene,b->id,b->target);
                 if (local && Finite(*local)) b->transform.position = *local;
             }
+
             for (auto& body : bodies) RefreshBounds(m_Scene,body);
 
             for (int pass=0; pass<solverPasses; ++pass)
@@ -257,14 +288,17 @@ namespace real
                     {
                         auto& b = bodies[j];
                         if (!b.collider) continue;
+
                         bool trigger = a.collider->isTrigger || b.collider->isTrigger;
                         if (!trigger && a.carrier && a.carrier==b.carrier) continue;
                         Vector2 n{};
                         float depth = 0;
                         if (!ContactNormal(a.bounds,b.bounds,trigger,n,depth)) continue;
+
                         contacts[{a.id,b.id}] = {trigger,n};
                         double total = a.inverseMass+b.inverseMass;
                         if (trigger || total==0) continue;
+
                         float wa = static_cast<float>(a.inverseMass/total), wb = static_cast<float>(b.inverseMass/total);
                         if (depth>contactTolerance*0.1f)
                         {
@@ -272,6 +306,7 @@ namespace real
                             if (wb) Shift(m_Scene,b,Vector2Scale(n, depth*wb),bodies,movers);
                             changed = true;
                         }
+
                         float approach = Vector2DotProduct(Vector2Subtract(a.Velocity(),b.Velocity()),n);
                         if (approach>0)
                         {
@@ -284,6 +319,7 @@ namespace real
                 if (!changed) break;
             }
         }
+
         // Только контакт в конечной позе даёт опору. Прошедший за шаг триггер всё равно выдаёт событие.
         for (size_t i=0; i<bodies.size(); ++i)
         {
@@ -297,6 +333,7 @@ namespace real
                 float depth=0;
                 if (!ContactNormal(a.bounds,b.bounds,false,n,depth) ||
                     Vector2DotProduct(Vector2Subtract(b.Velocity(),a.Velocity()),n)>contactTolerance) continue;
+
                 auto supports = [&](const Body& body, Vector2 towardSurface)
                 {
                     if (!body.inverseMass) return false;
@@ -305,10 +342,12 @@ namespace real
                     if (gravity.x == 0 && gravity.y == 0) gravity = {0,1};
                     return Vector2DotProduct(gravity,towardSurface) > 0;
                 };
+
                 if (supports(a,n)) a.rb->isGrounded = true;
                 if (supports(b,Vector2Negate(n))) b.rb->isGrounded = true;
             }
         }
+
         Publish(std::move(contacts));
     }
 
@@ -321,6 +360,7 @@ namespace real
                 m_Events.push_back({old.trigger ? PhysicsEventType::TriggerExit : PhysicsEventType::CollisionExit,
                     pair.first,pair.second,old.normal});
         }
+
         for (const auto& [pair,now] : contacts)
         {
             auto it=m_Previous.find(pair);
@@ -329,6 +369,7 @@ namespace real
                                   : (stay ? PhysicsEventType::CollisionStay : PhysicsEventType::CollisionEnter);
             m_Events.push_back({type,pair.first,pair.second,now.normal});
         }
+
         m_Previous=std::move(contacts);
     }
 }

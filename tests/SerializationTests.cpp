@@ -13,6 +13,7 @@ using Json = nlohmann::json;
 #define CHECK(c) do { if (!(c)) throw std::runtime_error(#c); } while (false)
 
 static Json Read(const fs::path& path) { return Json::parse(std::ifstream(path)); }
+
 static void Write(const fs::path& path, const Json& doc) { std::ofstream(path) << doc.dump(); }
 
 static void CheckSerialization(const fs::path& folder)

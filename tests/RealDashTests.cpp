@@ -17,6 +17,7 @@ namespace
         e.AddComponent<BoxColliderComponent>().size = size;
         return e;
     }
+
     void Queries()
     {
         Scene scene;
@@ -41,6 +42,7 @@ namespace
         CHECK(!q.Overlaps({9,-2,4,4},self).empty());
         CHECK(q.Raycast({0,0},{1,0},2)->distance == 0);
     }
+
     void Inverted()
     {
         Scene scene;
@@ -58,6 +60,7 @@ namespace
         p.Update(tick);
         CHECK(!p.IsGrounded(id) && p.GetVelocity(id)->y > 0);
     }
+
     struct Lab
     {
         SceneSession session;
@@ -76,9 +79,13 @@ namespace
             session.Start();
             input.focused = true;
         }
+
         float X() { return session.GetActiveScene().GetWorldTransform(runner)->m12; }
+
         float Y() { return session.GetActiveScene().GetWorldTransform(runner)->m13; }
+
         bool Spider() { return session.GetActiveScene().FindEntity(skin)->GetComponent<SpriteRendererComponent>().texturePath == "realdash/spider.png"; }
+
         void Step(int key = -1)
         {
             input.pressed.reset();
@@ -133,6 +140,7 @@ namespace
         CHECK(lab.session.GetEditScene().FindEntity(lab.coin) && lab.session.GetEditScene().GetWorldTransform(lab.runner)->m12 == 0);
         std::cout << (collect ? "Coin" : "Main") << " route: " << ticks+1 << " ticks, offset " << timingOffset << "\n";
     }
+
     void Landing(const std::filesystem::path& assets)
     {
         Lab lab(assets);
@@ -156,6 +164,7 @@ namespace
         for (int i=0;i<25 && lab.session.GetGeneration()==1;i++) lab.Step();
         CHECK(lab.session.GetGeneration()==2 && lab.session.GetActiveScene().FindEntity(lab.coin));
     }
+
     void JumpAndView(const std::filesystem::path& assets)
     {
         for (int fps : {30,60,120})
@@ -183,6 +192,7 @@ namespace
             }
         }
     }
+
     void Failures(const std::filesystem::path& assets)
     {
         Lab lab(assets);
@@ -200,6 +210,7 @@ namespace
         CHECK(lab.session.GetGeneration() == 3);
     }
 }
+
 int main(int argc, char** argv)
 {
     try

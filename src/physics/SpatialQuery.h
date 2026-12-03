@@ -10,6 +10,7 @@ namespace real
         Vector2 normal;
         float distance;
     };
+
     class SpatialQuery
     {
     public:
